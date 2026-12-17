@@ -172,7 +172,7 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
         <Field label="Time format">
           <Select value={st.timeFormat} onChange={(v) => setStyle((x) => void (x.timeFormat = v))} options={[{ value: '12h', label: '12-hour (3:00 PM)' }, { value: '24h', label: '24-hour (15:00)' }]} />
         </Field>
-        <Toggle label="Time column on the right too" checked={st.timeColumnRight} onChange={(v) => setStyle((x) => void (x.timeColumnRight = v))} />
+        <Toggle label="Always show time column on the right (auto on wide screens)" checked={st.timeColumnRight} onChange={(v) => setStyle((x) => void (x.timeColumnRight = v))} />
         <Toggle label="Show times inside events" checked={st.showEventTimes} onChange={(v) => setStyle((x) => void (x.showEventTimes = v))} />
       </Section>
 

@@ -120,8 +120,9 @@ function renderGrid(ctx: Ctx, L: DayLayout): string {
   const n = L.rooms.length;
   const rows = L.boundaries.length - 1;
   if (rows < 1) return '';
-  const right = st.timeColumnRight;
-  const cols = `var(--es-time-w) repeat(${n},minmax(var(--es-room-w),1fr))${right ? ' var(--es-time-w)' : ''}`;
+  // The right-hand time column is always rendered; CSS shows it on wide containers
+  // (or always, when `timeColumnRight` is set) and picks the matching column template.
+  const base = `var(--es-time-w) repeat(${n},minmax(var(--es-room-w),1fr))`;
   const parts: string[] = [];
   const area = (r1: number, c1: number, r2: number, c2: number) => `grid-area:${r1}/${c1}/${r2}/${c2}`;
 
@@ -129,12 +130,12 @@ function renderGrid(ctx: Ctx, L: DayLayout): string {
   L.rooms.forEach((room, i) => {
     parts.push(`<div class="es-cell es-head" style="${area(1, i + 2, 2, i + 3)}">${esc(room.name)}</div>`);
   });
-  if (right) parts.push(`<div class="es-cell es-corner es-r" style="${area(1, n + 2, 2, n + 3)}"></div>`);
+  parts.push(`<div class="es-cell es-corner es-r" style="${area(1, n + 2, 2, n + 3)}"></div>`);
 
   for (let r = 0; r < rows; r++) {
     const label = esc(formatTime(L.boundaries[r], st.timeFormat));
     parts.push(`<div class="es-cell es-time es-l" style="${area(r + 2, 1, r + 3, 2)}">${label}</div>`);
-    if (right) parts.push(`<div class="es-cell es-time es-r" style="${area(r + 2, n + 2, r + 3, n + 3)}">${label}</div>`);
+    parts.push(`<div class="es-cell es-time es-r" style="${area(r + 2, n + 2, r + 3, n + 3)}">${label}</div>`);
     // merge horizontally-adjacent empty cells into one block
     let c = 0;
     while (c < n) {
@@ -159,7 +160,7 @@ function renderGrid(ctx: Ctx, L: DayLayout): string {
     );
   }
 
-  return `<div class="es-grid-wrap"><div class="es-scroll"><div class="es-grid" style="grid-template-columns:${cols};grid-template-rows:auto repeat(${rows},minmax(var(--es-row),auto))">${parts.join('')}</div></div></div>`;
+  return `<div class="es-grid-wrap"><div class="es-scroll"><div class="es-grid" style="--es-cols:${base};--es-cols-r:${base} var(--es-time-w);grid-template-rows:auto repeat(${rows},minmax(var(--es-row),auto))">${parts.join('')}</div></div></div>`;
 }
 
 function renderList(ctx: Ctx, day: Day): string {
@@ -260,7 +261,7 @@ export function renderHtml(s: Schedule, id = embedId(s)): string {
     out.push(`<dialog class="es-dlg"><button type="button" class="es-dlg-x" data-es-close aria-label="Close">${ICONS.close}</button><div class="es-dlg-c"></div></dialog>`);
   }
 
-  return `<div id="${id}" class="es-root" data-view="${st.defaultView}">${out.join('')}</div>`;
+  return `<div id="${id}" class="es-root${st.timeColumnRight ? ' es-tr' : ''}" data-view="${st.defaultView}">${out.join('')}</div>`;
 }
 
 export function renderEmbed(s: Schedule): EmbedOutput {
