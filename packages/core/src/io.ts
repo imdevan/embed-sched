@@ -90,6 +90,7 @@ function normStyle(v: unknown): Style {
       search: bool(tb.search, true),
       categoryFilter: bool(tb.categoryFilter, true),
       legend: bool(tb.legend, true),
+      details: bool(tb.details, true),
     },
     fullScheduleLabel: str(v.fullScheduleLabel, d.fullScheduleLabel),
   };

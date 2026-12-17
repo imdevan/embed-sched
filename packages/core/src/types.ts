@@ -92,6 +92,8 @@ export interface Style {
     search: boolean;
     categoryFilter: boolean;
     legend: boolean;
+    /** Clicking an event opens a details dialog (with what runs at the same time). */
+    details: boolean;
   };
   fullScheduleLabel: string;
 }

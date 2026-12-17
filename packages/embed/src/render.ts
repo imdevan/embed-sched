@@ -58,6 +58,53 @@ function eventBody(ctx: Ctx, ev: ScheduleEvent, range: string, showTime: boolean
   return h;
 }
 
+interface DayItem {
+  ev: ScheduleEvent;
+  s: number;
+  e: number;
+  rooms: string;
+}
+
+function dayItems(ctx: Ctx, day: Day): DayItem[] {
+  const rooms = dayRooms(ctx.s, day);
+  const out: DayItem[] = [];
+  for (const ev of eventsForDay(ctx.s, day)) {
+    const cols = eventColumns(ev, rooms);
+    if (!cols) continue;
+    const [s, e] = eventRange(ev.start, ev.end, day.dayStart);
+    const names = cols[1] - cols[0] === rooms.length && rooms.length > 1 ? 'All rooms' : rooms.slice(cols[0], cols[1]).map((r) => r.name).join(' · ');
+    out.push({ ev, s, e, rooms: names });
+  }
+  return out;
+}
+
+/** Details dialog content for one event, plus everything that overlaps it in time. */
+function renderDetails(ctx: Ctx, day: Day, it: DayItem, items: DayItem[]): string {
+  const fmt = ctx.s.style.timeFormat;
+  const { ev } = it;
+  const { cls, cat } = catAttrs(ctx, ev);
+  let h = `<div class="es-dlg-top${cls}">`;
+  if (cat) h += `<div class="es-dlg-cat">${esc(cat.name)}</div>`;
+  h += `<div class="es-dlg-title" role="heading" aria-level="2">${esc(ev.title)}</div>`;
+  h += `<div class="es-dlg-meta"><span>${ICONS.clock}${esc(formatRange(it.s, it.e, fmt))} · ${esc(day.name)}</span>`;
+  if (it.rooms) h += `<span>${ICONS.pin}${esc(it.rooms)}</span>`;
+  h += `</div></div><div class="es-dlg-body">`;
+  if (ev.people) h += `<div class="es-dlg-row">${ICONS.people}<span>${esc(ev.people)}</span></div>`;
+  if (ev.location) h += `<div class="es-dlg-row">${ICONS.pin}<span>${esc(ev.location)}</span></div>`;
+  if (ev.details.trim()) h += `<div class="es-dlg-details">${escLines(ev.details)}</div>`;
+  const same = items.filter((o) => o !== it && o.s < it.e && it.s < o.e);
+  if (same.length) {
+    h += `<div class="es-dlg-sub">${ICONS.layers}At the same time <span>${same.length}</span></div><div class="es-dlg-list">`;
+    for (const o of same) {
+      const oc = catAttrs(ctx, o.ev);
+      h += `<button type="button" class="es-dlg-item${oc.cls}" data-es-open="${esc(o.ev.id)}"><span class="es-dlg-item-t">${esc(o.ev.title)}</span><span class="es-dlg-item-m">${esc(formatRange(o.s, o.e, fmt))}${o.rooms ? ` · ${esc(o.rooms)}` : ''}</span>${o.ev.people ? `<span class="es-dlg-item-m">${esc(o.ev.people)}</span>` : ''}${oc.cat ? `<span class="es-dlg-item-c">${esc(oc.cat.name)}</span>` : ''}</button>`;
+    }
+    h += `</div>`;
+  }
+  h += `</div>`;
+  return `<template data-es-tpl="${esc(ev.id)}">${h}</template>`;
+}
+
 function renderGrid(ctx: Ctx, L: DayLayout): string {
   const st = ctx.s.style;
   const n = L.rooms.length;
@@ -107,17 +154,10 @@ function renderGrid(ctx: Ctx, L: DayLayout): string {
 
 function renderList(ctx: Ctx, day: Day): string {
   const st = ctx.s.style;
-  const rooms = dayRooms(ctx.s, day);
-  const items = eventsForDay(ctx.s, day).map((ev) => {
-    const cols = eventColumns(ev, rooms);
-    if (!cols) return '';
-    const [s, e] = eventRange(ev.start, ev.end, day.dayStart);
-    const roomNames =
-      cols[1] - cols[0] === rooms.length && rooms.length > 1
-        ? 'All rooms'
-        : rooms.slice(cols[0], cols[1]).map((r) => r.name).join(' · ');
+  const multi = dayRooms(ctx.s, day).length > 1;
+  const items = dayItems(ctx, day).map(({ ev, s, e, rooms }) => {
     const { cls } = catAttrs(ctx, ev);
-    return `<div class="es-li" data-es-li data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, roomNames))}"><div class="es-li-time">${esc(formatTime(s, st.timeFormat))}<span>${esc(formatTime(e, st.timeFormat))}</span></div><div class="es-li-card${cls}">${rooms.length > 1 ? `<div class="es-li-rooms">${esc(roomNames)}</div>` : ''}${eventBody(ctx, ev, formatRange(s, e, st.timeFormat), false)}</div></div>`;
+    return `<div class="es-li" data-es-li data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, rooms))}"><div class="es-li-time">${esc(formatTime(s, st.timeFormat))}<span>${esc(formatTime(e, st.timeFormat))}</span></div><div class="es-li-card${cls}">${multi ? `<div class="es-li-rooms">${esc(rooms)}</div>` : ''}${eventBody(ctx, ev, formatRange(s, e, st.timeFormat), false)}</div></div>`;
   });
   return `<div class="es-list">${items.join('')}<div class="es-li-empty es-hide">No matching events</div></div>`;
 }
@@ -201,6 +241,13 @@ export function renderHtml(s: Schedule, id = embedId(s)): string {
   if (s.title) out.push(`<div class="es-title" role="heading" aria-level="2">${esc(s.title)}</div>`);
   for (const day of s.days) out.push(renderDay(ctx, day));
   if (s.footer) out.push(`<div class="es-footer">${escLines(s.footer)}</div>`);
+  if (tb.details) {
+    for (const day of s.days) {
+      const items = dayItems(ctx, day);
+      for (const it of items) out.push(renderDetails(ctx, day, it, items));
+    }
+    out.push(`<dialog class="es-dlg"><button type="button" class="es-dlg-x" data-es-close aria-label="Close">${ICONS.close}</button><div class="es-dlg-c"></div></dialog>`);
+  }
 
   return `<div id="${id}" class="es-root" data-view="${st.defaultView}">${out.join('')}</div>`;
 }

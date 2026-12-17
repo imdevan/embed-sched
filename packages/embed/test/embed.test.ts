@@ -42,6 +42,33 @@ describe('renderEmbed', () => {
     expect(page).toContain('<script>');
   });
 
+  it('renders a details template per event, listing overlapping events', () => {
+    const tpls = out.html.match(/<template data-es-tpl=/g)!.length;
+    expect(tpls).toBe(s.events.length);
+    expect(out.html).toContain('<dialog class="es-dlg"');
+    const day = s.days[0];
+    const x = structuredClone(s);
+    x.events = [
+      { ...x.events[0], id: 'a', dayId: day.id, start: '20:00', end: '21:00', title: 'Alpha' },
+      { ...x.events[0], id: 'b', dayId: day.id, start: '20:30', end: '21:30', title: 'Bravo' },
+      { ...x.events[0], id: 'c', dayId: day.id, start: '21:00', end: '22:00', title: 'Charlie' },
+    ];
+    const html = renderEmbed(x).html;
+    const tpl = (id: string) => html.match(new RegExp(`<template data-es-tpl="${id}">([\\s\\S]*?)</template>`))![1];
+    expect(tpl('a')).toContain('data-es-open="b"');
+    expect(tpl('a')).not.toContain('data-es-open="c"');
+    expect(tpl('b')).toContain('data-es-open="a"');
+    expect(tpl('b')).toContain('data-es-open="c"');
+  });
+
+  it('omits details when turned off', () => {
+    const x = structuredClone(s);
+    x.style.toolbar.details = false;
+    const html = renderEmbed(x).html;
+    expect(html).not.toContain('<template');
+    expect(html).not.toContain('<dialog');
+  });
+
   it('runtime script is valid JavaScript', () => {
     expect(() => new Function(out.js)).not.toThrow();
   });

@@ -14,6 +14,7 @@ const SHELL = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="view
 <style id="page">html,body{margin:0}body{padding:16px;font-family:system-ui,sans-serif}</style>
 <style>html{overflow:hidden}</style>
 <style id="editor">[data-id]{cursor:pointer}[data-id]:hover{outline:2px dashed rgba(127,127,127,.8);outline-offset:1px}</style>
+<style>.es-root .es-dlg{margin:0 auto!important;top:calc(var(--es-vt,0px) + var(--es-vh,100vh) / 2)!important;bottom:auto!important;transform:translateY(-50%);max-height:calc(var(--es-vh,100vh) - 24px)!important}</style>
 </head><body><div id="mount"></div></body></html>`;
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -53,6 +54,7 @@ export function Preview(props: {
     lastDefaultView.current = schedule.style.defaultView;
     const keep: string[] = [];
     let q = '';
+    const openId = old?.querySelector('.es-dlg[open]')?.getAttribute('data-es-cur') ?? null;
     if (old) {
       old.querySelectorAll('[aria-pressed="true"]').forEach((b) => {
         for (const a of ['data-es-view', 'data-es-day', 'data-es-cat']) {
@@ -72,6 +74,12 @@ export function Preview(props: {
     if (input && q) {
       input.value = q;
       input.dispatchEvent(new Event('input'));
+    }
+    // Keep the details dialog open while editing, without stealing focus from the editor field.
+    if (openId && root) {
+      const focused = document.activeElement as HTMLElement | null;
+      (root as HTMLElement & { __esOpen?: (id: string) => void }).__esOpen?.(openId);
+      if (focused && focused !== frame.current) focused.focus({ preventScroll: true });
     }
   }, [out, ready, schedule.style.defaultView]);
 
@@ -93,8 +101,8 @@ export function Preview(props: {
     const doc = frame.current?.contentDocument;
     if (!doc) return;
     doc.addEventListener('click', (e) => {
-      const el = (e.target as Element | null)?.closest?.('[data-id]');
-      if (el) onSelect.current(el.getAttribute('data-id')!);
+      const el = (e.target as Element | null)?.closest?.('[data-id],[data-es-open]');
+      if (el) onSelect.current(el.getAttribute('data-id') ?? el.getAttribute('data-es-open')!);
     });
     // Forward editor hotkeys typed while the preview has focus.
     doc.addEventListener('keydown', handleHotkey);
@@ -105,6 +113,23 @@ export function Preview(props: {
     };
     new ResizeObserver(fit).observe(doc.body);
     fit();
+    // The iframe is as tall as its content, so tell it which slice is actually visible
+    // in the preview pane; the details dialog centres itself in that slice.
+    const place = () => {
+      const f = frame.current;
+      const stage = f?.closest('.preview-stage');
+      if (!f || !stage) return;
+      const fr = f.getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      const top = Math.max(0, sr.top - fr.top);
+      const bottom = Math.min(fr.height, sr.bottom - fr.top);
+      doc.documentElement.style.setProperty('--es-vt', `${top}px`);
+      doc.documentElement.style.setProperty('--es-vh', `${Math.max(0, bottom - top)}px`);
+    };
+    frame.current?.closest('.preview-stage')?.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    new ResizeObserver(place).observe(doc.body);
+    place();
     setReady(true);
   };
 
@@ -126,7 +151,7 @@ export function Preview(props: {
           <input type="color" value={props.pageBg} onChange={(e) => props.setPageBg(e.target.value)} />
         </label>
         <span className="muted small">
-          {kb} KB · click an event to edit it
+          {kb} KB · click an event to edit it and see its details
         </span>
       </div>
       <div className="preview-stage">

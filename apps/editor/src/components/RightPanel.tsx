@@ -191,6 +191,7 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
         <Toggle label="Search box" checked={st.toolbar.search} onChange={(v) => setStyle((x) => void (x.toolbar.search = v))} />
         <Toggle label="Category filter" checked={st.toolbar.categoryFilter} onChange={(v) => setStyle((x) => void (x.toolbar.categoryFilter = v))} />
         <Toggle label="Colour legend" checked={st.toolbar.legend} onChange={(v) => setStyle((x) => void (x.toolbar.legend = v))} />
+        <Toggle label="Event details on click" checked={st.toolbar.details} onChange={(v) => setStyle((x) => void (x.toolbar.details = v))} />
       </Section>
     </div>
   );
