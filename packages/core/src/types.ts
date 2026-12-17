@@ -25,6 +25,8 @@ export interface Day {
   notes: string;
   /** Rooms shown as columns for this day (ordered by schedule room order). */
   roomIds: string[];
+  /** Calendar date of the day, YYYY-MM-DD; empty = not set. */
+  date: string;
   /** Times earlier than this (HH:MM) belong to the following night, e.g. 01:00 after a late party. */
   dayStart: string;
 }
@@ -107,6 +109,8 @@ export interface Schedule {
   title: string;
   /** Text shown at the bottom of the embed. */
   footer: string;
+  /** Days fall on consecutive dates, counted from the first day's date. */
+  linkDates: boolean;
   rooms: Room[];
   categories: Category[];
   days: Day[];

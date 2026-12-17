@@ -6,6 +6,7 @@ import {
   eventRange,
   formatRange,
   formatTime,
+  formatDate,
   FONT_OPTIONS,
   shortHash,
   type Schedule,
@@ -86,7 +87,8 @@ function renderDetails(ctx: Ctx, day: Day, it: DayItem, items: DayItem[]): strin
   let h = `<div class="es-dlg-top${cls}">`;
   if (cat) h += `<div class="es-dlg-cat">${esc(cat.name)}</div>`;
   h += `<div class="es-dlg-title" role="heading" aria-level="2">${esc(ev.title)}</div>`;
-  h += `<div class="es-dlg-meta"><span>${ICONS.clock}${esc(formatRange(it.s, it.e, fmt))} · ${esc(day.name)}</span>`;
+  const date = formatDate(day.date);
+  h += `<div class="es-dlg-meta"><span>${ICONS.clock}${esc(formatRange(it.s, it.e, fmt))} · ${esc(day.name)}${date ? `, ${esc(date)}` : ''}</span>`;
   if (it.rooms) h += `<span>${ICONS.pin}${esc(it.rooms)}</span>`;
   h += `</div></div><div class="es-dlg-body">`;
   if (ev.people) h += `<div class="es-dlg-row">${ICONS.people}<span>${esc(ev.people)}</span></div>`;

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import type { Schedule } from '@embed-sched/core';
+import { linkDayDates, type Schedule } from '@embed-sched/core';
 
 const HISTORY_LIMIT = 100;
 const COALESCE_MS = 600;
@@ -25,6 +25,9 @@ export function useScheduleState(initial: Schedule) {
     const prev = current.current;
     const draft = structuredClone(prev);
     fn(draft);
+    // Linked dates: the first position keeps the start date, even when days are reordered or deleted.
+    const sameFirst = draft.days[0]?.id === prev.days[0]?.id;
+    linkDayDates(draft, sameFirst ? draft.days[0]?.date : prev.days[0]?.date);
     const now = Date.now();
     draft.updatedAt = now;
     if (now - lastPush.current > COALESCE_MS) {

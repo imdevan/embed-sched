@@ -49,6 +49,7 @@ export function newDay(partial: Partial<Day> = {}): Day {
     subtitle: '',
     notes: '',
     roomIds: [],
+    date: '',
     dayStart: '06:00',
     ...partial,
   };
@@ -81,6 +82,7 @@ export function blankSchedule(name = 'Untitled schedule'): Schedule {
     name,
     title: '',
     footer: '',
+    linkDates: false,
     rooms: [room],
     categories: [cat],
     days: [day],

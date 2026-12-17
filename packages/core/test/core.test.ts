@@ -12,6 +12,11 @@ import {
   parseImport,
   scheduleWarnings,
   ImportError,
+  formatDate,
+  isValidDate,
+  normalizeSchedule,
+  linkDayDates,
+  addDays,
 } from '../src';
 
 describe('time', () => {
@@ -90,5 +95,50 @@ describe('import / export', () => {
     expect(scheduleWarnings(c)).toEqual([]);
     const ids = new Set(c.days.map((d) => d.id));
     expect(c.events.every((e) => ids.has(e.dayId))).toBe(true);
+  });
+});
+
+describe('dates', () => {
+  it('validates and formats day dates', () => {
+    expect(isValidDate('2026-04-03')).toBe(true);
+    expect(isValidDate('2026-02-30')).toBe(false);
+    expect(isValidDate('')).toBe(false);
+    expect(formatDate('2026-04-03')).toBe('Apr 3, 2026');
+    expect(formatDate('2026-04-03', { weekday: true })).toBe('Friday, Apr 3, 2026');
+    expect(formatDate('nope')).toBe('');
+  });
+
+  it('keeps valid dates on import and drops invalid ones', () => {
+    const s = sampleSchedule();
+    s.days[0].date = '2026-13-01';
+    const back = normalizeSchedule(JSON.parse(JSON.stringify(s)));
+    expect(back.days[0].date).toBe('');
+    expect(back.days[1].date).toBe(s.days[1].date);
+  });
+});
+
+describe('linked dates', () => {
+  it('dates days consecutively from the start, across month ends', () => {
+    expect(addDays('2026-01-31', 1)).toBe('2026-02-01');
+    const s = sampleSchedule();
+    s.days[0].date = '2026-12-31';
+    linkDayDates(s);
+    expect(s.days.map((d) => d.date)).toEqual(['2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']);
+  });
+
+  it('leaves dates alone when unlinked or without a start date', () => {
+    const s = sampleSchedule();
+    s.linkDates = false;
+    s.days[0].date = '2030-01-01';
+    expect(linkDayDates(s).days[1].date).toBe('2026-04-03');
+    s.linkDates = true;
+    s.days[0].date = '';
+    expect(linkDayDates(s).days[1].date).toBe('2026-04-03');
+  });
+
+  it('re-links on import', () => {
+    const s = sampleSchedule();
+    s.days[2].date = '1999-01-01';
+    expect(normalizeSchedule(JSON.parse(JSON.stringify(s))).days[2].date).toBe('2026-04-04');
   });
 });

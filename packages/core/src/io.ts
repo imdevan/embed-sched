@@ -1,7 +1,8 @@
 import { normalizeHex } from './color';
 import { defaultStyle } from './defaults';
+import { linkDayDates } from './layout';
 import { uid } from './id';
-import { isValidTime } from './time';
+import { isValidDate, isValidTime } from './time';
 import { SCHEMA_VERSION, type Category, type Day, type Room, type Schedule, type ScheduleEvent, type Style } from './types';
 
 export const FILE_FORMAT = 'embed-sched';
@@ -125,6 +126,7 @@ export function normalizeSchedule(v: unknown): Schedule {
       subtitle: str(d.subtitle),
       notes: str(d.notes),
       roomIds: arr(d.roomIds).map((x) => str(x)).filter((x) => roomIds.has(x)),
+      date: isValidDate(str(d.date)) ? str(d.date) : '',
       dayStart: time(d.dayStart, '06:00'),
     }));
 
@@ -144,12 +146,13 @@ export function normalizeSchedule(v: unknown): Schedule {
     }));
 
   const now = Date.now();
-  return {
+  return linkDayDates({
     schemaVersion: SCHEMA_VERSION,
     id: str(v.id) || uid('s_'),
     name: str(v.name) || str(v.title) || 'Imported schedule',
     title: str(v.title),
     footer: str(v.footer),
+    linkDates: bool(v.linkDates, false),
     rooms,
     categories,
     days,
@@ -157,7 +160,7 @@ export function normalizeSchedule(v: unknown): Schedule {
     style: normStyle(v.style),
     createdAt: num(v.createdAt, now),
     updatedAt: num(v.updatedAt, now),
-  };
+  });
 }
 
 /** Parses a schedule file, a backup file, or a bare schedule object. */

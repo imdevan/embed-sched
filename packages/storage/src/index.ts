@@ -1,4 +1,13 @@
-import type { Schedule } from '@embed-sched/core';
+import { normalizeSchedule, type Schedule } from '@embed-sched/core';
+
+/** Stored schedules may predate newer fields; fill defaults the same way imports do. */
+function upgrade(s: unknown): Schedule | undefined {
+  try {
+    return s ? normalizeSchedule(s) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 const DB_NAME = 'embed-sched';
 const DB_VERSION = 1;
@@ -67,11 +76,13 @@ export function saveSchedules(list: Schedule[]): Promise<void> {
 }
 
 export function getSchedule(id: string): Promise<Schedule | undefined> {
-  return tx<Schedule | undefined>('readonly', (st) => st.get(id));
+  return tx<unknown>('readonly', (st) => st.get(id)).then(upgrade);
 }
 
 export function getAllSchedules(): Promise<Schedule[]> {
-  return tx<Schedule[]>('readonly', (st) => st.getAll()).then((l) => l.sort((a, b) => b.updatedAt - a.updatedAt));
+  return tx<unknown[]>('readonly', (st) => st.getAll()).then((l) =>
+    l.map(upgrade).filter((s): s is Schedule => !!s).sort((a, b) => b.updatedAt - a.updatedAt),
+  );
 }
 
 export async function listSchedules(): Promise<ScheduleSummary[]> {

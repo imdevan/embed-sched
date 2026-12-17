@@ -11,7 +11,7 @@ import {
   type Schedule,
   type ScheduleEvent,
 } from '@embed-sched/core';
-import { Field, Section, TextArea, TextInput, move } from './ui';
+import { Field, Section, TextArea, TextInput, Toggle, move } from './ui';
 
 type Update = (fn: (d: Schedule) => void) => void;
 
@@ -110,6 +110,12 @@ function DaysSection({ schedule: s, update }: LeftPanelProps) {
               </button>
             </div>
           </div>
+          <Field label="Date" hint={i > 0 && s.linkDates ? 'follows the first day' : 'optional · shown in event details'}>
+            <input type="date" value={day.date} disabled={i > 0 && s.linkDates} onChange={(e) => update((d) => void (d.days[i].date = e.target.value))} />
+          </Field>
+          {i === 0 && s.days.length > 1 && (
+            <Toggle label="Following days are the next dates" checked={s.linkDates} onChange={(v) => update((d) => void (d.linkDates = v))} />
+          )}
           <Field label="Subtitle" hint="shown as “DAY | SUBTITLE”">
             <TextInput value={day.subtitle} onChange={(v) => update((d) => void (d.days[i].subtitle = v))} />
           </Field>

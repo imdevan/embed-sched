@@ -155,6 +155,7 @@ export function sampleSchedule(): Schedule {
     id: uid('s_'),
     name: 'Weekend Event (example)',
     title: '',
+    linkDates: true,
     footer: 'See you next year! April 13–16, 2028',
     rooms: [
       { id: R.gb, name: 'Grand Ballroom' },
@@ -171,13 +172,14 @@ export function sampleSchedule(): Schedule {
       { id: C.closed, name: 'Closed', color: '#5a5c60', textColor: '#e6e7ea', showInFilter: false },
     ],
     days: [
-      { id: D.thu, name: 'Thursday', subtitle: 'Grand Ballroom', notes: '', roomIds: [R.gb], dayStart: '06:00' },
+      { id: D.thu, name: 'Thursday', subtitle: 'Grand Ballroom', notes: '', roomIds: [R.gb], date: '2026-04-02', dayStart: '06:00' },
       {
         id: D.fri,
         name: 'Friday',
         subtitle: 'Glow Time',
         notes: 'Black lights will be on til 2 AM.',
         roomIds: [R.gb, R.ab, R.ef],
+        date: '2026-04-03',
         dayStart: '07:00',
       },
       {
@@ -186,6 +188,7 @@ export function sampleSchedule(): Schedule {
         subtitle: 'Dress Up, Dress Down, Dress for You',
         notes: 'Reminder: ' + BIB,
         roomIds: [R.gb, R.ab, R.ef],
+        date: '2026-04-04',
         dayStart: '08:00',
       },
       {
@@ -195,6 +198,7 @@ export function sampleSchedule(): Schedule {
         notes:
           'You must register and pick up your bib if needed for Sunday competitions by 10:00 AM.\nWSDC Workshops: WSDC level verification required (registry # on device/printout) or prior coach approval. Will be checked at the door.',
         roomIds: [R.gb, R.ab, R.ef],
+        date: '2026-04-05',
         dayStart: '08:00',
       },
     ],

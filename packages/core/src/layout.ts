@@ -1,4 +1,4 @@
-import { eventRange } from './time';
+import { addDays, eventRange, isValidDate } from './time';
 import type { Category, Day, Room, Schedule, ScheduleEvent } from './types';
 
 export interface Placement {
@@ -96,6 +96,16 @@ export function computeDayLayout(schedule: Schedule, day: Day): DayLayout {
   }
 
   return { day, rooms, boundaries, placements, occupied, warnings };
+}
+
+/**
+ * With `linkDates` on, re-dates every day from `start` (default: the first day's date),
+ * one calendar day apart. Mutates and returns the schedule.
+ */
+export function linkDayDates(schedule: Schedule, start = schedule.days[0]?.date ?? ''): Schedule {
+  if (!schedule.linkDates || !isValidDate(start)) return schedule;
+  schedule.days.forEach((d, i) => (d.date = addDays(start, i)));
+  return schedule;
 }
 
 export function scheduleWarnings(schedule: Schedule): string[] {

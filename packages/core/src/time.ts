@@ -40,6 +40,38 @@ export function eventRange(start: string, end: string, dayStart = '06:00'): [num
   return [s, e];
 }
 
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function parseDate(d: string): Date | null {
+  const m = DATE_RE.exec(d);
+  if (!m) return null;
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return dt.getUTCMonth() === Number(m[2]) - 1 && dt.getUTCDate() === Number(m[3]) ? dt : null;
+}
+
+/** A real calendar date in YYYY-MM-DD form. */
+export function isValidDate(d: string): boolean {
+  return parseDate(d) !== null;
+}
+
+/** YYYY-MM-DD plus a number of days. Invalid → ''. */
+export function addDays(d: string, n: number): string {
+  const dt = parseDate(d);
+  if (!dt) return '';
+  dt.setUTCDate(dt.getUTCDate() + n);
+  return dt.toISOString().slice(0, 10);
+}
+
+/** "Friday, Apr 3, 2026" (or without the weekday). Locale-independent so embeds render the same everywhere. */
+export function formatDate(d: string, opts: { weekday?: boolean } = {}): string {
+  const dt = parseDate(d);
+  if (!dt) return '';
+  const md = `${MONTHS[dt.getUTCMonth()]} ${dt.getUTCDate()}, ${dt.getUTCFullYear()}`;
+  return opts.weekday ? `${WEEKDAYS[dt.getUTCDay()]}, ${md}` : md;
+}
+
 export function formatTime(minutes: number, fmt: TimeFormat): string {
   const m = ((Math.round(minutes) % 1440) + 1440) % 1440;
   const h = Math.floor(m / 60);
