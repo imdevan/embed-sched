@@ -48,6 +48,8 @@ export interface ScheduleEvent {
   /** Extra lines (one per line). */
   details: string;
   categoryId: string;
+  /** A reminder / note block: never reported as an overlap, not listed under "At the same time", and has no details popup. */
+  reminder: boolean;
 }
 
 export type ViewMode = 'grid' | 'list';

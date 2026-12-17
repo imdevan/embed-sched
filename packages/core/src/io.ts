@@ -144,6 +144,7 @@ export function normalizeSchedule(v: unknown): Schedule {
       location: str(e.location),
       details: str(e.details),
       categoryId: str(e.categoryId),
+      reminder: bool(e.reminder, false),
     }));
 
   const now = Date.now();

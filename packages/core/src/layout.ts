@@ -84,11 +84,12 @@ export function computeDayLayout(schedule: Schedule, day: Day): DayLayout {
     for (let row = rowStart; row < rowEnd; row++) {
       for (let c = r.cols[0]; c < r.cols[1]; c++) {
         const prev = owner[row][c];
-        if (prev && prev !== r.ev) {
+        // Reminders sit alongside other events by design, so they never count as a conflict.
+        if (prev && prev !== r.ev && !prev.reminder && !r.ev.reminder) {
           const msg = `"${prev.title}" overlaps "${r.ev.title}" in ${rooms[c].name} on ${day.name}.`;
           if (!warnings.includes(msg)) warnings.push(msg);
         }
-        owner[row][c] = r.ev;
+        if (!r.ev.reminder || !owner[row][c]) owner[row][c] = r.ev;
         occupied[row][c] = true;
       }
     }

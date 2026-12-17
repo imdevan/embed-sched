@@ -28,9 +28,11 @@ Internal packages ship TypeScript source (no build step); the editor's Vite buil
 
 - **Left panel**: schedule heading and footer, days (subtitle, notes, which rooms to show, the time the day starts at), rooms, and events.
   An event with no rooms ticked spans every room. Ticking several rooms makes one wide block.
+  Turn on **Reminder** for notes and notices: a reminder is never flagged as an overlap, has no details popup, and isn't listed under "At the same time".
 - **Right panel**: theme presets, categories (emoji, colour, text colour), every colour, fonts, layout, and which embed controls to show.
 - **Preview**: click any event to edit it. Use Desktop, Tablet or Phone width, and set a page colour to mimic your site.
 - **Embed code** (Ctrl/⌘+E): copy it, then in Squarespace, or similar, go to Add block → Code (HTML) and paste. Paste it again after changes.
+- **Print** (Ctrl/⌘+P): pick a paper size, from Letter to A0 or a 36 × 48 in poster, and portrait or landscape. Your choice is remembered. Print the whole schedule on one sheet or one sheet per day, scaled to fill the page. Choose **Save as PDF** in the print dialog to get a PDF.
 - **Library** (Ctrl/⌘+O): every schedule saves to this browser automatically. Export or import JSON, and back up everything in one file.
 - Press **?** for every shortcut. `[` / `]` collapse the panels, and `\` collapses both.
 

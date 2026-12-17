@@ -66,9 +66,39 @@ describe('layout', () => {
   });
   it('reports overlaps', () => {
     const copy = structuredClone(s);
-    const ev = copy.events.find((e) => e.title === 'Workshop 2')!;
+    const ev = copy.events.find((e) => e.title === 'Anchors Aweigh')!;
     copy.events.push({ ...ev, id: 'x', title: 'Clash' });
     expect(scheduleWarnings(copy).some((w) => w.includes('Clash'))).toBe(true);
+  });
+});
+
+describe('reminders', () => {
+  const s = sampleSchedule();
+  it('marks the sample notes, floor trials and floor cleanup as reminders', () => {
+    const rem = s.events.filter((e) => e.reminder).map((e) => e.title);
+    expect(rem).toEqual(
+      expect.arrayContaining([
+        'Reminder',
+        'Please Note for WSDC Leveled Workshops',
+        'Floor Trials',
+        'Ballroom Closed for Floor Trials',
+        'Ballroom Closed for Dinner Break/Cleaning',
+      ]),
+    );
+    expect(s.events.find((e) => e.title === 'Opening Workshop')!.reminder).toBe(false);
+  });
+  it('never reports a reminder as an overlap', () => {
+    const copy = structuredClone(s);
+    const ev = copy.events.find((e) => e.title === 'Anchors Aweigh')!;
+    copy.events.push({ ...ev, id: 'r1', title: 'Heads up', reminder: true });
+    expect(scheduleWarnings(copy)).toEqual([]);
+    // a reminder between two clashing events doesn't hide the real clash
+    copy.events.push({ ...ev, id: 'x1', title: 'Clash' });
+    expect(scheduleWarnings(copy).some((w) => w.includes('Clash') && w.includes('Anchors Aweigh'))).toBe(true);
+  });
+  it('defaults to false on import and keeps true', () => {
+    const [a] = parseImport(JSON.stringify({ days: [{ id: 'd' }], events: [{ dayId: 'd' }, { dayId: 'd', reminder: true }] }));
+    expect(a.events.map((e) => e.reminder)).toEqual([false, true]);
   });
 });
 

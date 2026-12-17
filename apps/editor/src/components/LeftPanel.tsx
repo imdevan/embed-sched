@@ -346,7 +346,10 @@ function EventRow(props: {
       <button type="button" className="event-head" onClick={props.onToggle} aria-expanded={props.open}>
         <span className="dot" style={{ background: bg, color: cat?.textColor || autoTextColor(bg) }} />
         <span className="event-main">
-          <span className="event-title">{ev.title || <em>Untitled</em>}</span>
+          <span className="event-title">
+            {ev.reminder && <span title="Reminder">🔔 </span>}
+            {ev.title || <em>Untitled</em>}
+          </span>
           <span className="event-meta">
             {props.range} · {roomLabel}
           </span>
@@ -408,6 +411,12 @@ function EventRow(props: {
               );
             })}
           </div>
+          <Toggle
+            label="Reminder"
+            hint="never flagged as an overlap, no details popup"
+            checked={!!ev.reminder}
+            onChange={(v) => set((e) => (e.reminder = v))}
+          />
           <Field label="People / host" wide>
             <TextInput value={ev.people} onChange={(v) => set((e) => (e.people = v))} placeholder="e.g. Kelly & Ryan" />
           </Field>

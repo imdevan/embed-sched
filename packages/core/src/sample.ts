@@ -36,6 +36,7 @@ export function sampleSchedule(): Schedule {
       location: '',
       details: '',
       categoryId,
+      reminder: categoryId === C.note,
       ...extra,
     });
 
@@ -61,7 +62,7 @@ export function sampleSchedule(): Schedule {
     people: 'Sal Sa & Cha Cha Rodriguez',
     details: 'All Levels\n(Separate Payment Required)',
   });
-  add(D.fri, ['gb'], '18:00', '19:00', C.comp, 'Floor Trials', { details: 'Only One Hour' });
+  add(D.fri, ['gb'], '18:00', '19:00', C.comp, 'Floor Trials', { details: 'Only One Hour', reminder: true });
   add(D.fri, ['ab'], '18:00', '19:00', C.ws, 'Bib There, Done That', { details: 'Novice Competitor Workshop Prep' });
   add(D.fri, ['gb'], '19:00', '19:30', C.social, 'Open Dancing');
   add(D.fri, ['gb'], '19:30', '20:00', C.awards, 'Opening Ceremonies');
@@ -74,7 +75,7 @@ export function sampleSchedule(): Schedule {
   add(D.fri, ['ab', 'ef'], '00:30', '06:30', C.awards, "Masters' Party", { location: 'Kemper Suite' });
 
   // Saturday
-  add(D.sat, ['gb'], '10:00', '11:15', C.closed, 'Ballroom Closed for Floor Trials', { details: 'Draw for Order at 10 AM' });
+  add(D.sat, ['gb'], '10:00', '11:15', C.closed, 'Ballroom Closed for Floor Trials', { details: 'Draw for Order at 10 AM', reminder: true });
   add(D.sat, ['ab'], '10:00', '11:00', C.ws, 'Tuck It, Turn It, Own It', { people: 'Twyla Turner', details: 'WSDC Novice+' });
   add(D.sat, ['ef'], '10:00', '11:00', C.ws, 'Asking Without Awkwarding', { details: 'Social Dancer' });
   add(D.sat, ['ab'], '11:00', '12:00', C.ws, 'Syncopation Station', { people: 'Tripp L. Step', details: 'WSDC Intermediate+' });
@@ -100,6 +101,7 @@ export function sampleSchedule(): Schedule {
   add(D.sat, ['ab', 'ef'], '16:30', '19:00', C.awards, 'Beginner Boot Camp');
   add(D.sat, ['gb'], '19:00', '20:00', C.closed, 'Ballroom Closed for Dinner Break/Cleaning', {
     details: 'Floor Available for Exhibition Practice',
+    reminder: true,
   });
   add(D.sat, ['ab', 'ef'], '19:00', '20:00', C.social, 'Open Dancing');
   add(D.sat, ['gb'], '20:00', '20:30', C.social, 'Ballroom Open', { people: 'Dress Up, Dress Down, Dress for You' });

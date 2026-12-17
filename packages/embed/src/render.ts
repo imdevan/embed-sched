@@ -55,7 +55,7 @@ function searchText(ctx: Ctx, ev: ScheduleEvent, roomNames: string): string {
 }
 
 function eventBody(ctx: Ctx, ev: ScheduleEvent, range: string, showTime: boolean): string {
-  let h = `<div class="es-ev-title">${esc(ev.title)}</div>`;
+  let h = `<div class="es-ev-title">${ev.reminder ? ICONS.bell : ''}${esc(ev.title)}</div>`;
   if (ev.people) h += `<div class="es-ev-people">${esc(ev.people)}</div>`;
   if (showTime) h += `<div class="es-ev-time">${esc(range)}</div>`;
   if (ev.details.trim()) h += `<div class="es-ev-details">${escLines(ev.details)}</div>`;
@@ -98,7 +98,7 @@ function renderDetails(ctx: Ctx, day: Day, it: DayItem, items: DayItem[]): strin
   if (ev.people) h += `<div class="es-dlg-row">${ICONS.people}<span>${esc(ev.people)}</span></div>`;
   if (ev.location) h += `<div class="es-dlg-row">${ICONS.pin}<span>${esc(ev.location)}</span></div>`;
   if (ev.details.trim()) h += `<div class="es-dlg-details">${escLines(ev.details)}</div>`;
-  const same = items.filter((o) => o !== it && o.s < it.e && it.s < o.e);
+  const same = items.filter((o) => o !== it && !o.ev.reminder && o.s < it.e && it.s < o.e);
   if (same.length) {
     h += `<div class="es-dlg-sub">${ICONS.layers}At the same time <span>${same.length}</span></div><div class="es-dlg-list">`;
     for (const o of same) {
@@ -155,7 +155,7 @@ function renderGrid(ctx: Ctx, L: DayLayout): string {
     const roomNames = L.rooms.slice(p.colStart, p.colEnd).map((r) => r.name).join(', ');
     const range = formatRange(p.start, p.end, st.timeFormat);
     parts.push(
-      `<div class="es-cell es-ev${cls}" data-es-ev data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, roomNames))}" title="${esc(`${range} · ${roomNames}`)}" style="${area(p.rowStart + 2, p.colStart + 2, p.rowEnd + 2, p.colEnd + 2)}">${eventBody(ctx, ev, range, st.showEventTimes)}</div>`,
+      `<div class="es-cell es-ev${cls}${ev.reminder ? ' es-rem' : ''}" data-es-ev${ev.reminder ? ' data-es-rem' : ''} data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, roomNames))}" title="${esc(`${range} · ${roomNames}`)}" style="${area(p.rowStart + 2, p.colStart + 2, p.rowEnd + 2, p.colEnd + 2)}">${eventBody(ctx, ev, range, st.showEventTimes)}</div>`,
     );
   }
 
@@ -167,7 +167,7 @@ function renderList(ctx: Ctx, day: Day): string {
   const multi = dayRooms(ctx.s, day).length > 1;
   const items = dayItems(ctx, day).map(({ ev, s, e, rooms }) => {
     const { cls } = catAttrs(ctx, ev);
-    return `<div class="es-li" data-es-li data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, rooms))}"><div class="es-li-time">${esc(formatTime(s, st.timeFormat))}<span>${esc(formatTime(e, st.timeFormat))}</span></div><div class="es-li-card${cls}">${multi ? `<div class="es-li-rooms">${esc(rooms)}</div>` : ''}${eventBody(ctx, ev, formatRange(s, e, st.timeFormat), false)}</div></div>`;
+    return `<div class="es-li${ev.reminder ? ' es-rem' : ''}" data-es-li${ev.reminder ? ' data-es-rem' : ''} data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, rooms))}"><div class="es-li-time">${esc(formatTime(s, st.timeFormat))}<span>${esc(formatTime(e, st.timeFormat))}</span></div><div class="es-li-card${cls}">${multi ? `<div class="es-li-rooms">${esc(rooms)}</div>` : ''}${eventBody(ctx, ev, formatRange(s, e, st.timeFormat), false)}</div></div>`;
   });
   return `<div class="es-list">${items.join('')}<div class="es-li-empty es-hide">No matching events</div></div>`;
 }
@@ -185,7 +185,7 @@ function renderDay(ctx: Ctx, day: Day): string {
   return `<section class="es-day" data-day="${esc(day.id)}"><div class="es-day-title" role="heading" aria-level="3">${title}</div>${notes}${renderGrid(ctx, L)}${renderList(ctx, day)}</section>`;
 }
 
-function fontLinks(s: Schedule): string {
+export function fontLinks(s: Schedule): string {
   const fams = new Set<string>();
   for (const f of [s.style.fontFamily, s.style.headingFont]) {
     const opt = FONT_OPTIONS.find((o) => o.value === f);
@@ -254,7 +254,8 @@ export function renderHtml(s: Schedule, id = embedId(s)): string {
   if (tb.details) {
     for (const day of s.days) {
       const items = dayItems(ctx, day);
-      for (const it of items) out.push(renderDetails(ctx, day, it, items));
+      // Reminders have no popup.
+      for (const it of items) if (!it.ev.reminder) out.push(renderDetails(ctx, day, it, items));
     }
     out.push(`<dialog class="es-dlg"><button type="button" class="es-dlg-x" data-es-close aria-label="Close">${ICONS.close}</button><div class="es-dlg-c"></div></dialog>`);
   }

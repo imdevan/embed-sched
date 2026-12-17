@@ -24,33 +24,16 @@ import { LeftPanel } from './components/LeftPanel';
 import { EmbedModal, HelpModal, LibraryModal } from './components/Modals';
 import { DEVICES, Preview, type Device } from './components/Preview';
 import { FullPreview } from './components/FullPreview';
+import { PrintModal } from './components/PrintModal';
 import { RightPanel } from './components/RightPanel';
 import { useHotkeys, type Hotkey } from './hotkeys';
 import { useScheduleState } from './store';
 import { download, pickFile, slugify } from './util';
 import { Kbd } from './components/ui';
+import { usePersistentState } from './persist';
 
-type ModalKind = null | 'help' | 'library' | 'embed';
+type ModalKind = null | 'help' | 'library' | 'embed' | 'print';
 type SaveState = 'saved' | 'saving' | 'error';
-
-function usePersistentState<T>(key: string, initial: T) {
-  const [v, setV] = useState<T>(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as T) : initial;
-    } catch {
-      return initial;
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(v));
-    } catch {
-      /* ignore */
-    }
-  }, [key, v]);
-  return [v, setV] as const;
-}
 
 export function App() {
   const [boot, setBoot] = useState<Schedule | null>(null);
@@ -276,6 +259,7 @@ function Editor({ initial }: { initial: Schedule }) {
         run: () => saveNow(schedule).then(() => toast('Saved to this browser')),
       },
       { group: 'File', label: 'Get embed code', keys: ['mod+e'], run: () => setModal('embed') },
+      { group: 'File', label: 'Print / PDF', keys: ['mod+p'], run: () => setModal('print') },
       { group: 'File', label: 'Saved schedules', keys: ['mod+o'], run: () => setModal('library') },
       { group: 'File', label: 'Import JSON', keys: ['mod+i'], run: doImport },
       { group: 'File', label: 'Export JSON', keys: ['mod+shift+s'], run: exportJson },
@@ -318,11 +302,11 @@ function Editor({ initial }: { initial: Schedule }) {
   );
 
   const allKeys = useMemo(() => [...extraKeys, ...hotkeys], [hotkeys, extraKeys]);
-  // While a dialog is open only Esc, ? and save stay active.
+  // While a dialog is open only Esc, ?, save and print stay active.
   // While full preview is open only Esc and P (back) stay active.
   useHotkeys(
     modal
-      ? allKeys.filter((h) => h.keys.some((k) => k === 'escape' || k === '?' || k === 'mod+s'))
+      ? allKeys.filter((h) => h.keys.some((k) => k === 'escape' || k === '?' || k === 'mod+s' || k === 'mod+p'))
       : fullPreview
         ? allKeys.filter((h) => h.keys.some((k) => k === 'escape' || k === 'p'))
         : allKeys,
@@ -363,6 +347,9 @@ function Editor({ initial }: { initial: Schedule }) {
         </button>
         <button type="button" className="btn ghost" onClick={() => setFullPreview(true)} title="Full page preview (P)">
           Preview
+        </button>
+        <button type="button" className="btn ghost" onClick={() => setModal('print')} title="Print or save as PDF (Ctrl/⌘+P)">
+          Print
         </button>
         <button type="button" className="btn primary" onClick={() => setModal('embed')} title="Get embed code (Ctrl/⌘+E)">
           {'</>'} Embed code
@@ -432,6 +419,7 @@ function Editor({ initial }: { initial: Schedule }) {
       {fullPreview && <FullPreview schedule={schedule} pageBg={pageBg} onClose={() => setFullPreview(false)} />}
       {modal === 'help' && <HelpModal hotkeys={hotkeys} onClose={() => setModal(null)} />}
       {modal === 'embed' && <EmbedModal schedule={schedule} onClose={() => setModal(null)} toast={toast} />}
+      {modal === 'print' && <PrintModal schedule={schedule} onClose={() => setModal(null)} />}
       {modal === 'library' && (
         <LibraryModal
           currentId={schedule.id}
