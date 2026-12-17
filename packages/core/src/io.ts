@@ -92,6 +92,7 @@ function normStyle(v: unknown): Style {
       categoryFilter: bool(tb.categoryFilter, true),
       legend: bool(tb.legend, true),
       details: bool(tb.details, true),
+      calendar: bool(tb.calendar, true),
     },
     fullScheduleLabel: str(v.fullScheduleLabel, d.fullScheduleLabel),
   };

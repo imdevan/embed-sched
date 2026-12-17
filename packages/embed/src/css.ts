@@ -107,6 +107,10 @@ ${R} .es-dlg-item:hover{border-color:var(--es-ev-bg,${c.defaultEvent})}
 ${R} .es-dlg-item-t{font-weight:800}
 ${R} .es-dlg-item-m{color:var(--es-muted);font-size:.88em;font-weight:600}
 ${R} .es-dlg-item-c{font-size:.72em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--es-muted);margin-top:2px}
+${R} .es-dlg-cal{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:16px 24px;border-top:1px solid var(--es-border);background:var(--es-surface)}
+${R} .es-dlg-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.7em 1.1em;border-radius:var(--es-radius);background:var(--es-accent);color:var(--es-accent-fg);font-family:var(--es-font);font-size:.92em;font-weight:800;white-space:nowrap;text-decoration:none;flex:1 1 auto}
+${R} .es-dlg-btn:hover{filter:brightness(1.1)}
+${R} .es-dlg-btn:focus-visible{outline:2px solid var(--es-text);outline-offset:2px}
 ${R} .es-footer{margin-top:22px;text-align:center;color:var(--es-muted);font-weight:700}
 @container (max-width:640px){
 ${R} .es-toolbar{gap:8px}

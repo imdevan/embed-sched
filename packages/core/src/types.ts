@@ -96,6 +96,8 @@ export interface Style {
     legend: boolean;
     /** Clicking an event opens a details dialog (with what runs at the same time). */
     details: boolean;
+    /** "Add to Google Calendar" / ".ics" buttons in the details dialog (for days with a date). */
+    calendar: boolean;
   };
   fullScheduleLabel: string;
 }

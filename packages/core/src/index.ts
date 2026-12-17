@@ -6,4 +6,5 @@ export * from './presets';
 export * from './defaults';
 export * from './layout';
 export * from './io';
+export * from './calendar';
 export { sampleSchedule } from './sample';

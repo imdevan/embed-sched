@@ -7,6 +7,10 @@ import {
   formatRange,
   formatTime,
   formatDate,
+  calendarEntry,
+  googleCalendarUrl,
+  icsFile,
+  icsFileName,
   FONT_OPTIONS,
   shortHash,
   type Schedule,
@@ -104,6 +108,10 @@ function renderDetails(ctx: Ctx, day: Day, it: DayItem, items: DayItem[]): strin
     h += `</div>`;
   }
   h += `</div>`;
+  const cal = ctx.s.style.toolbar.calendar ? calendarEntry(ctx.s, day, ev, it.rooms) : null;
+  if (cal) {
+    h += `<div class="es-dlg-cal"><a class="es-dlg-btn" href="${esc(googleCalendarUrl(cal))}" target="_blank" rel="noopener">${ICONS.calendar}Add to Google Calendar</a><button type="button" class="es-dlg-btn" data-es-ics="${esc(icsFile(cal, ctx.s.updatedAt))}" data-es-file="${esc(icsFileName(ev.title))}">${ICONS.download}Apple / iCal (.ics)</button></div>`;
+  }
   return `<template data-es-tpl="${esc(ev.id)}">${h}</template>`;
 }
 

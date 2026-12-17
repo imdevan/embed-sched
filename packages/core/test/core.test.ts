@@ -17,6 +17,10 @@ import {
   normalizeSchedule,
   linkDayDates,
   addDays,
+  calendarEntry,
+  googleCalendarUrl,
+  icsFile,
+  icsFileName,
 } from '../src';
 
 describe('time', () => {
@@ -140,5 +144,42 @@ describe('linked dates', () => {
     const s = sampleSchedule();
     s.days[2].date = '1999-01-01';
     expect(normalizeSchedule(JSON.parse(JSON.stringify(s))).days[2].date).toBe('2026-04-04');
+  });
+});
+
+describe('calendar', () => {
+  const s = sampleSchedule();
+  const day = { ...s.days[1], date: '2026-04-03', dayStart: '07:00' };
+  const ev = { ...s.events[0], start: '23:00', end: '01:30', title: 'Late, late; show', people: 'DJ A', details: 'Bring water', location: '' };
+
+  it('returns null without a date', () => {
+    expect(calendarEntry(s, { ...day, date: '' }, ev, 'Hall')).toBeNull();
+  });
+
+  it('rolls times after midnight onto the next date', () => {
+    const e = calendarEntry(s, day, ev, 'Hall')!;
+    expect(e.start).toBe('20260403T230000');
+    expect(e.end).toBe('20260404T013000');
+    const early = calendarEntry(s, day, { ...ev, start: '01:00', end: '02:00' }, 'Hall')!;
+    expect(early.start).toBe('20260404T010000');
+  });
+
+  it('builds a Google Calendar link', () => {
+    const url = new URL(googleCalendarUrl(calendarEntry(s, day, ev, 'Hall')!));
+    expect(url.hostname).toBe('calendar.google.com');
+    expect(url.searchParams.get('dates')).toBe('20260403T230000/20260404T013000');
+    expect(url.searchParams.get('text')).toBe('Late, late; show');
+    expect(url.searchParams.get('location')).toBe('Hall');
+  });
+
+  it('builds a valid, escaped, folded .ics file', () => {
+    const e = calendarEntry(s, day, { ...ev, details: 'x'.repeat(200) }, 'Hall')!;
+    const ics = icsFile(e, Date.UTC(2026, 0, 2, 3, 4, 5));
+    expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(ics).toContain('SUMMARY:Late\\, late\\; show\r\n');
+    expect(ics).toContain('DTSTAMP:20260102T030405Z');
+    expect(ics).toContain('DTSTART:20260403T230000');
+    for (const line of ics.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+    expect(icsFileName('WCS: Level 2!')).toBe('WCS-Level-2.ics');
   });
 });

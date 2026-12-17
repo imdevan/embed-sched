@@ -22,7 +22,7 @@ export function defaultStyle(): Style {
     transparentBackground: false,
     defaultView: 'grid',
     mobileView: 'list',
-    toolbar: { views: true, days: true, search: true, categoryFilter: true, legend: true, details: true },
+    toolbar: { views: true, days: true, search: true, categoryFilter: true, legend: true, details: true, calendar: true },
     fullScheduleLabel: 'Full Schedule',
   };
 }
