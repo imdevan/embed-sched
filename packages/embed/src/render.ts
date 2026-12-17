@@ -1,0 +1,236 @@
+import {
+  computeDayLayout,
+  eventsForDay,
+  eventColumns,
+  dayRooms,
+  eventRange,
+  formatRange,
+  formatTime,
+  FONT_OPTIONS,
+  shortHash,
+  type Schedule,
+  type ScheduleEvent,
+  type Day,
+  type DayLayout,
+} from '@embed-sched/core';
+import { categoryClass, renderCss } from './css';
+import { esc, escLines } from './escape';
+import { ICONS } from './icons';
+import { runtimeScript } from './runtime';
+
+export interface EmbedOutput {
+  id: string;
+  html: string;
+  css: string;
+  js: string;
+  /** <link> tags for web fonts, if any are used. */
+  head: string;
+  /** Everything in one block, ready to paste into a Squarespace Code block. */
+  snippet: string;
+}
+
+export function embedId(s: Schedule): string {
+  return `es-${shortHash(s.id)}`;
+}
+
+interface Ctx {
+  s: Schedule;
+  catIndex: Map<string, number>;
+}
+
+function catAttrs(ctx: Ctx, ev: ScheduleEvent) {
+  const i = ctx.catIndex.get(ev.categoryId);
+  const cat = i === undefined ? undefined : ctx.s.categories[i];
+  return { cls: i === undefined ? '' : ' ' + categoryClass(i), cat };
+}
+
+function searchText(ctx: Ctx, ev: ScheduleEvent, roomNames: string): string {
+  const { cat } = catAttrs(ctx, ev);
+  return [ev.title, ev.people, ev.location, ev.details, cat?.name ?? '', roomNames].join(' ').toLowerCase().replace(/\s+/g, ' ');
+}
+
+function eventBody(ctx: Ctx, ev: ScheduleEvent, range: string, showTime: boolean): string {
+  let h = `<div class="es-ev-title">${esc(ev.title)}</div>`;
+  if (ev.people) h += `<div class="es-ev-people">${esc(ev.people)}</div>`;
+  if (showTime) h += `<div class="es-ev-time">${esc(range)}</div>`;
+  if (ev.details.trim()) h += `<div class="es-ev-details">${escLines(ev.details)}</div>`;
+  if (ev.location) h += `<div class="es-ev-loc">${ICONS.pin}${esc(ev.location)}</div>`;
+  return h;
+}
+
+function renderGrid(ctx: Ctx, L: DayLayout): string {
+  const st = ctx.s.style;
+  const n = L.rooms.length;
+  const rows = L.boundaries.length - 1;
+  if (rows < 1) return '';
+  const right = st.timeColumnRight;
+  const cols = `var(--es-time-w) repeat(${n},minmax(var(--es-room-w),1fr))${right ? ' var(--es-time-w)' : ''}`;
+  const parts: string[] = [];
+  const area = (r1: number, c1: number, r2: number, c2: number) => `grid-area:${r1}/${c1}/${r2}/${c2}`;
+
+  parts.push(`<div class="es-cell es-corner es-l" style="${area(1, 1, 2, 2)}"></div>`);
+  L.rooms.forEach((room, i) => {
+    parts.push(`<div class="es-cell es-head" style="${area(1, i + 2, 2, i + 3)}">${esc(room.name)}</div>`);
+  });
+  if (right) parts.push(`<div class="es-cell es-corner es-r" style="${area(1, n + 2, 2, n + 3)}"></div>`);
+
+  for (let r = 0; r < rows; r++) {
+    const label = esc(formatTime(L.boundaries[r], st.timeFormat));
+    parts.push(`<div class="es-cell es-time es-l" style="${area(r + 2, 1, r + 3, 2)}">${label}</div>`);
+    if (right) parts.push(`<div class="es-cell es-time es-r" style="${area(r + 2, n + 2, r + 3, n + 3)}">${label}</div>`);
+    // merge horizontally-adjacent empty cells into one block
+    let c = 0;
+    while (c < n) {
+      if (L.occupied[r][c]) {
+        c++;
+        continue;
+      }
+      let e = c;
+      while (e < n && !L.occupied[r][e]) e++;
+      parts.push(`<div class="es-cell es-empty" style="${area(r + 2, c + 2, r + 3, e + 2)}"></div>`);
+      c = e;
+    }
+  }
+
+  for (const p of L.placements) {
+    const ev = p.event;
+    const { cls } = catAttrs(ctx, ev);
+    const roomNames = L.rooms.slice(p.colStart, p.colEnd).map((r) => r.name).join(', ');
+    const range = formatRange(p.start, p.end, st.timeFormat);
+    parts.push(
+      `<div class="es-cell es-ev${cls}" data-es-ev data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, roomNames))}" title="${esc(`${range} · ${roomNames}`)}" style="${area(p.rowStart + 2, p.colStart + 2, p.rowEnd + 2, p.colEnd + 2)}">${eventBody(ctx, ev, range, st.showEventTimes)}</div>`,
+    );
+  }
+
+  return `<div class="es-grid-wrap"><div class="es-scroll"><div class="es-grid" style="grid-template-columns:${cols};grid-template-rows:auto repeat(${rows},minmax(var(--es-row),auto))">${parts.join('')}</div></div></div>`;
+}
+
+function renderList(ctx: Ctx, day: Day): string {
+  const st = ctx.s.style;
+  const rooms = dayRooms(ctx.s, day);
+  const items = eventsForDay(ctx.s, day).map((ev) => {
+    const cols = eventColumns(ev, rooms);
+    if (!cols) return '';
+    const [s, e] = eventRange(ev.start, ev.end, day.dayStart);
+    const roomNames =
+      cols[1] - cols[0] === rooms.length && rooms.length > 1
+        ? 'All rooms'
+        : rooms.slice(cols[0], cols[1]).map((r) => r.name).join(' · ');
+    const { cls } = catAttrs(ctx, ev);
+    return `<div class="es-li" data-es-li data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, roomNames))}"><div class="es-li-time">${esc(formatTime(s, st.timeFormat))}<span>${esc(formatTime(e, st.timeFormat))}</span></div><div class="es-li-card${cls}">${rooms.length > 1 ? `<div class="es-li-rooms">${esc(roomNames)}</div>` : ''}${eventBody(ctx, ev, formatRange(s, e, st.timeFormat), false)}</div></div>`;
+  });
+  return `<div class="es-list">${items.join('')}<div class="es-li-empty es-hide">No matching events</div></div>`;
+}
+
+function renderDay(ctx: Ctx, day: Day): string {
+  const L = computeDayLayout(ctx.s, day);
+  const title = `${esc(day.name)}${day.subtitle ? `<span class="es-sep">|</span>${esc(day.subtitle)}` : ''}`;
+  const notes = day.notes.trim()
+    ? `<div class="es-notes">${day.notes
+        .split(/\r?\n/)
+        .filter((l) => l.trim())
+        .map((l) => `<div>${esc(l)}</div>`)
+        .join('')}</div>`
+    : '';
+  return `<section class="es-day" data-day="${esc(day.id)}"><div class="es-day-title" role="heading" aria-level="3">${title}</div>${notes}${renderGrid(ctx, L)}${renderList(ctx, day)}</section>`;
+}
+
+function fontLinks(s: Schedule): string {
+  const fams = new Set<string>();
+  for (const f of [s.style.fontFamily, s.style.headingFont]) {
+    const opt = FONT_OPTIONS.find((o) => o.value === f);
+    if (opt?.google) fams.add(opt.google);
+  }
+  if (!fams.size) return '';
+  const q = [...fams].map((f) => `family=${f}`).join('&');
+  return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${esc(q)}&amp;display=swap">`;
+}
+
+export function renderHtml(s: Schedule, id = embedId(s)): string {
+  const st = s.style;
+  const catIndex = new Map(s.categories.map((c, i) => [c.id, i]));
+  const ctx: Ctx = { s, catIndex };
+  const usedCats = new Set(s.events.map((e) => e.categoryId));
+  const legendCats = s.categories.filter((c) => usedCats.has(c.id));
+  const filterCats = legendCats.filter((c) => c.showInFilter);
+  const tb = st.toolbar;
+  const out: string[] = [];
+
+  const toolbar: string[] = [];
+  if (tb.views) {
+    toolbar.push(
+      `<div class="es-seg es-views" role="group" aria-label="View"><button type="button" data-es-view="grid">${ICONS.grid}Grid View</button><button type="button" data-es-view="list">${ICONS.list}List View</button></div>`,
+    );
+  }
+  if (tb.days && s.days.length > 1) {
+    toolbar.push(
+      `<div class="es-seg es-days" role="group" aria-label="Day"><button type="button" data-es-day="all">${ICONS.sparkle}${esc(st.fullScheduleLabel || 'Full Schedule')}</button>${s.days
+        .map((d) => `<button type="button" data-es-day="${esc(d.id)}">${esc(d.name)}</button>`)
+        .join('')}</div>`,
+    );
+  }
+  if (tb.search) {
+    toolbar.push(`<label class="es-search">${ICONS.search}<input type="search" placeholder="Search schedule…" aria-label="Search schedule"></label>`);
+  }
+  if (toolbar.length) out.push(`<div class="es-toolbar">${toolbar.join('')}</div>`);
+
+  const showFilter = tb.categoryFilter && filterCats.length > 1;
+  if (showFilter) {
+    // Each chip carries its category colour, so it doubles as the legend.
+    out.push(
+      `<div class="es-cats" role="group" aria-label="Category"><button type="button" data-es-cat="all">All</button>${filterCats
+        .map(
+          (c) =>
+            `<button type="button" class="${categoryClass(catIndex.get(c.id)!)}" data-es-cat="${esc(c.id)}"><i class="es-sw" aria-hidden="true"></i>${esc(c.name)}</button>`,
+        )
+        .join('')}</div>`,
+    );
+  }
+  // The legend only lists what the filter chips don't already show.
+  const legendOnly = showFilter ? legendCats.filter((c) => !c.showInFilter) : legendCats;
+  if (tb.legend && legendOnly.length) {
+    out.push(
+      `<div class="es-legend">${legendOnly
+        .map(
+          (c) =>
+            `<span class="${categoryClass(catIndex.get(c.id)!)}"><i class="es-sw"></i>${esc(c.name)}</span>`,
+        )
+        .join('')}</div>`,
+    );
+  }
+  if (s.title) out.push(`<div class="es-title" role="heading" aria-level="2">${esc(s.title)}</div>`);
+  for (const day of s.days) out.push(renderDay(ctx, day));
+  if (s.footer) out.push(`<div class="es-footer">${escLines(s.footer)}</div>`);
+
+  return `<div id="${id}" class="es-root" data-view="${st.defaultView}">${out.join('')}</div>`;
+}
+
+export function renderEmbed(s: Schedule): EmbedOutput {
+  const id = embedId(s);
+  const html = renderHtml(s, id);
+  const css = renderCss(s, id);
+  const js = runtimeScript(id, s.style.mobileView);
+  const head = fontLinks(s);
+  const snippet = `<!-- Schedule embed: ${esc(s.name).replace(/--/g, '—')} -->\n${head ? head + '\n' : ''}<style>\n${css}\n</style>\n${html}\n<script>\n${js}\n</script>\n`;
+  return { id, html, css, js, head, snippet };
+}
+
+/** A full HTML page wrapping the embed (for download, and the editor preview). */
+export function renderStandalonePage(s: Schedule, opts: { pageBackground?: string; padding?: number } = {}): string {
+  const e = renderEmbed(s);
+  const bg = opts.pageBackground ?? s.style.colors.background;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(s.title || s.name)}</title>
+${e.head}
+<style>html,body{margin:0}body{background:${bg};padding:${opts.padding ?? 16}px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}</style>
+</head>
+<body>
+${e.snippet}
+</body>
+</html>
+`;
+}

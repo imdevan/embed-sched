@@ -1,0 +1,115 @@
+export const SCHEMA_VERSION = 1;
+
+export interface Room {
+  id: string;
+  name: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  /** Background colour of events in this category (hex). */
+  color: string;
+  /** Text colour; empty = automatic contrast. */
+  textColor: string;
+  /** Show in the legend / category filter of the embed. */
+  showInFilter: boolean;
+}
+
+export interface Day {
+  id: string;
+  name: string;
+  /** Shown next to the day name, e.g. "GLOW TIME". */
+  subtitle: string;
+  /** Free text notes shown under the day heading (one per line). */
+  notes: string;
+  /** Rooms shown as columns for this day (ordered by schedule room order). */
+  roomIds: string[];
+  /** Times earlier than this (HH:MM) belong to the following night, e.g. 01:00 after a late party. */
+  dayStart: string;
+}
+
+export interface ScheduleEvent {
+  id: string;
+  dayId: string;
+  /** Rooms the event occupies. Empty = every room of the day. Rendered as one span from first to last. */
+  roomIds: string[];
+  /** HH:MM, 24h. */
+  start: string;
+  /** HH:MM, 24h. May be earlier than start when crossing midnight. */
+  end: string;
+  title: string;
+  /** Instructors / hosts / DJ, shown under the title. */
+  people: string;
+  /** Location note, shown with a pin. */
+  location: string;
+  /** Extra lines (one per line). */
+  details: string;
+  categoryId: string;
+}
+
+export type ViewMode = 'grid' | 'list';
+export type TimeFormat = '12h' | '24h';
+
+export interface StyleColors {
+  background: string;
+  surface: string;
+  emptyCell: string;
+  text: string;
+  mutedText: string;
+  border: string;
+  headerBg: string;
+  headerText: string;
+  timeBg: string;
+  timeText: string;
+  dayTitle: string;
+  accent: string;
+  accentText: string;
+  defaultEvent: string;
+}
+
+export interface Style {
+  preset: string;
+  colors: StyleColors;
+  fontFamily: string;
+  headingFont: string;
+  baseFontSize: number;
+  radius: number;
+  gap: number;
+  rowMinHeight: number;
+  roomMinWidth: number;
+  maxWidth: number;
+  timeFormat: TimeFormat;
+  timeColumnRight: boolean;
+  showEventTimes: boolean;
+  uppercaseHeaders: boolean;
+  transparentBackground: boolean;
+  defaultView: ViewMode;
+  mobileView: ViewMode;
+  toolbar: {
+    views: boolean;
+    days: boolean;
+    search: boolean;
+    categoryFilter: boolean;
+    legend: boolean;
+  };
+  fullScheduleLabel: string;
+}
+
+export interface Schedule {
+  schemaVersion: number;
+  id: string;
+  /** Internal name in the library. */
+  name: string;
+  /** Heading shown above the embed (optional). */
+  title: string;
+  /** Text shown at the bottom of the embed. */
+  footer: string;
+  rooms: Room[];
+  categories: Category[];
+  days: Day[];
+  events: ScheduleEvent[];
+  style: Style;
+  createdAt: number;
+  updatedAt: number;
+}
