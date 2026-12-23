@@ -74,8 +74,36 @@ export interface StyleColors {
   defaultEvent: string;
 }
 
+/** The style settings that make up a custom theme. */
+export const THEME_KEYS = [
+  'colors',
+  'transparentBackground',
+  'fontFamily',
+  'headingFont',
+  'baseFontSize',
+  'uppercaseHeaders',
+  'radius',
+  'gap',
+  'rowMinHeight',
+  'roomMinWidth',
+] as const;
+
+/** A custom theme put aside while another theme is in use. */
+export interface SavedTheme {
+  /** Preset it started from. */
+  base: string;
+  look: Pick<Style, (typeof THEME_KEYS)[number]>;
+  /** Category colours by category id. */
+  categories: Record<string, Pick<Category, 'color' | 'textColor' | 'themeColor'>>;
+}
+
 export interface Style {
+  /** Preset id, or 'custom' once edited. */
   preset: string;
+  /** While on a custom theme: the preset it started from. Otherwise empty. */
+  customBase: string;
+  /** The custom theme to come back to, while a preset is in use. */
+  savedCustom: SavedTheme | null;
   colors: StyleColors;
   fontFamily: string;
   headingFont: string;

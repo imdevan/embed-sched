@@ -27,7 +27,9 @@ import {
   applyPreset,
   contrastRatio,
   followTheme,
+  markCustom,
   nextThemeColor,
+  restoreCustom,
 } from '../src';
 
 describe('time', () => {
@@ -281,5 +283,57 @@ describe('themes', () => {
     expect(old.map((c) => c.themeColor)).toEqual([1, 0, 4, null, null]);
     expect(old.map((c) => c.color)).toEqual(['#5ecfee', '#fbe3d6', '#ff2bd6', '#ff2bd6', '#abcdef']);
     expect(load([{ color: '#fbe3d6', themeColor: null }, { themeColor: 3 }, { themeColor: 99 }]).map((c) => c.themeColor)).toEqual([null, 3, null]);
+  });
+});
+
+describe('custom theme', () => {
+  const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
+  const edited = () => {
+    const s = sampleSchedule();
+    applyPreset(s, preset('gruvbox'));
+    markCustom(s);
+    s.style.colors.border = '#010203';
+    s.style.fontFamily = 'Georgia';
+    s.style.gap = 11;
+    Object.assign(s.categories[1], { color: '#123456', themeColor: null });
+    return s;
+  };
+
+  it('comes back exactly as it was left, across several themes and a save', () => {
+    const s = edited();
+    const before = structuredClone(s);
+    applyPreset(s, preset('dracula'));
+    applyPreset(s, preset('boho'));
+    expect(s.style.colors).toEqual(preset('boho').colors);
+    s.categories.forEach((c) => followTheme(s, c));
+    const loaded = parseImport(exportSchedule(s))[0];
+    restoreCustom(loaded);
+    expect(loaded.style).toEqual(before.style);
+    expect(loaded.categories).toEqual(before.categories);
+  });
+
+  it('survives cloning, and colours categories added in the meantime', () => {
+    const s = edited();
+    applyPreset(s, preset('dracula'));
+    s.categories.push({ ...s.categories[0], id: 'new', themeColor: 7, color: preset('dracula').categories[7] });
+    const copy = cloneWithNewIds(s);
+    restoreCustom(copy);
+    expect(copy.categories[1].color).toBe('#123456');
+    expect(copy.categories.at(-1)!.color).toBe(preset('gruvbox').categories[7]);
+  });
+
+  it('is replaced when another theme is edited', () => {
+    const s = edited();
+    applyPreset(s, preset('dracula'));
+    markCustom(s);
+    expect(s.style).toMatchObject({ preset: 'custom', customBase: 'dracula', savedCustom: null });
+  });
+
+  it('keeps the look of presets that no longer exist', () => {
+    const s = normalizeSchedule({ days: [], events: [], style: { preset: 'neon-night', colors: { background: '#2b2d30' } } });
+    expect(s.style.preset).toBe('custom');
+    applyPreset(s, preset('boho'));
+    restoreCustom(s);
+    expect(s.style.colors.background).toBe('#2b2d30');
   });
 });

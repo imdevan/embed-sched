@@ -2,9 +2,9 @@ import { normalizeHex } from './color';
 import { defaultStyle } from './defaults';
 import { linkDayDates } from './layout';
 import { uid } from './id';
-import { THEME_COLOR_COUNT, nextThemeColor } from './presets';
+import { CUSTOM, PRESETS, THEME_COLOR_COUNT, nextThemeColor, themeLook } from './presets';
 import { isValidDate, isValidTime } from './time';
-import { SCHEMA_VERSION, type Category, type Day, type Room, type Schedule, type ScheduleEvent, type Style } from './types';
+import { SCHEMA_VERSION, type Category, type Day, type Room, type SavedTheme, type Schedule, type ScheduleEvent, type Style } from './types';
 
 export const FILE_FORMAT = 'embed-sched';
 export const BACKUP_FORMAT = 'embed-sched-backup';
@@ -59,6 +59,29 @@ const time = (v: unknown, d: string): string => {
   return `${h.padStart(2, '0')}:${m}`;
 };
 
+const themeSlot = (v: unknown): number | null =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < THEME_COLOR_COUNT ? v : null;
+
+function normSavedTheme(v: unknown): SavedTheme | null {
+  if (!isObj(v) || !isObj(v.look)) return null;
+  const cats = isObj(v.categories) ? v.categories : {};
+  return {
+    base: str(v.base),
+    look: themeLook(normStyle({ ...v.look, savedCustom: null })),
+    categories: Object.fromEntries(
+      Object.entries(cats).flatMap(([id, c]) =>
+        isObj(c)
+          ? [[id, {
+              color: normalizeHex(str(c.color), '#888888'),
+              textColor: c.textColor ? normalizeHex(str(c.textColor), '') : '',
+              themeColor: themeSlot(c.themeColor),
+            }]]
+          : [],
+      ),
+    ),
+  };
+}
+
 function normStyle(v: unknown): Style {
   const d = defaultStyle();
   if (!isObj(v)) return d;
@@ -68,8 +91,13 @@ function normStyle(v: unknown): Style {
     colors[k] = normalizeHex(str(c[k]), d.colors[k]);
   }
   const tb = isObj(v.toolbar) ? v.toolbar : {};
+  // Presets that no longer exist live on as the custom theme.
+  const wanted = str(v.preset, d.preset);
+  const preset = PRESETS.some((p) => p.id === wanted) ? wanted : CUSTOM;
   return {
-    preset: str(v.preset, d.preset),
+    preset,
+    customBase: preset === CUSTOM ? str(v.customBase) : '',
+    savedCustom: preset === CUSTOM ? null : normSavedTheme(v.savedCustom),
     colors,
     fontFamily: str(v.fontFamily, d.fontFamily) || d.fontFamily,
     headingFont: str(v.headingFont, d.headingFont) || d.headingFont,
@@ -116,8 +144,7 @@ function normThemeColors(raw: Obj[], categories: Category[]): void {
   raw.forEach((r, i) => {
     const c = categories[i];
     if ('themeColor' in r) {
-      const n = r.themeColor;
-      c.themeColor = typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < THEME_COLOR_COUNT ? n : null;
+      c.themeColor = themeSlot(r.themeColor);
     } else {
       const slot = OLD_DEFAULTS.findIndex(([color, text]) => c.color === color && c.textColor === text);
       if (slot >= 0) c.themeColor = slot;
@@ -223,6 +250,12 @@ export function cloneWithNewIds(s: Schedule, name?: string): Schedule {
     return map.get(old)!;
   };
   const now = Date.now();
+  const style = structuredClone(s.style);
+  if (style.savedCustom) {
+    style.savedCustom.categories = Object.fromEntries(
+      Object.entries(style.savedCustom.categories).map(([id, c]) => [re(id, 'c_'), c]),
+    );
+  }
   return {
     ...structuredClone(s),
     id: uid('s_'),
@@ -237,7 +270,7 @@ export function cloneWithNewIds(s: Schedule, name?: string): Schedule {
       categoryId: e.categoryId ? re(e.categoryId, 'c_') : '',
       roomIds: e.roomIds.map((id) => re(id, 'r_')),
     })),
-    style: structuredClone(s.style),
+    style,
     createdAt: now,
     updatedAt: now,
   };

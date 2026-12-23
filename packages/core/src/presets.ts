@@ -1,4 +1,4 @@
-import type { Category, Schedule, StyleColors } from './types';
+import { THEME_KEYS, type Category, type SavedTheme, type Schedule, type Style, type StyleColors } from './types';
 
 export interface Preset {
   id: string;
@@ -249,10 +249,13 @@ export const PRESETS: Preset[] = [
 
 export const THEME_COLOR_COUNT = PRESETS[0].categories.length;
 
-/** The schedule's preset. For edited ("custom") themes, the one its category colours came from. */
+export const CUSTOM = 'custom';
+
+/** The schedule's preset. For custom themes, the one it started from (older files: guessed from category colours). */
 export function activePreset(s: Schedule): Preset {
   return (
     PRESETS.find((p) => p.id === s.style.preset) ??
+    PRESETS.find((p) => p.id === s.style.customBase) ??
     PRESETS.find((p) => s.categories.some((c) => c.themeColor !== null && p.categories[c.themeColor] === c.color)) ??
     PRESETS[0]
   );
@@ -272,9 +275,43 @@ export function followTheme(s: Schedule, c: Category): void {
   c.textColor = '';
 }
 
-/** Switches theme. Categories with a hand-picked colour (`themeColor: null`) keep it. */
+/** Picks the settings a custom theme consists of. */
+export function themeLook(st: Style): SavedTheme['look'] {
+  return structuredClone(Object.fromEntries(THEME_KEYS.map((k) => [k, st[k]]))) as SavedTheme['look'];
+}
+
+/** Call when a theme setting is edited: a preset turns into the custom theme, replacing any earlier one. */
+export function markCustom(s: Schedule): void {
+  if (s.style.preset === CUSTOM) return;
+  s.style.customBase = s.style.preset;
+  s.style.preset = CUSTOM;
+  s.style.savedCustom = null;
+}
+
+/** Goes back to the custom theme as it was left. */
+export function restoreCustom(s: Schedule): void {
+  const saved = s.style.savedCustom;
+  if (!saved || s.style.preset === CUSTOM) return;
+  Object.assign(s.style, structuredClone(saved.look), { preset: CUSTOM, customBase: saved.base, savedCustom: null });
+  for (const c of s.categories) {
+    if (Object.hasOwn(saved.categories, c.id)) Object.assign(c, saved.categories[c.id]);
+    else if (c.themeColor !== null) followTheme(s, c); // added since
+  }
+}
+
+/** Switches theme, putting a custom one aside. Categories with a hand-picked colour (`themeColor: null`) keep it. */
 export function applyPreset(s: Schedule, p: Preset): void {
+  if (s.style.preset === CUSTOM) {
+    s.style.savedCustom = {
+      base: activePreset(s).id,
+      look: themeLook(s.style),
+      categories: Object.fromEntries(
+        s.categories.map(({ id, color, textColor, themeColor }) => [id, { color, textColor, themeColor }]),
+      ),
+    };
+  }
   s.style.preset = p.id;
+  s.style.customBase = '';
   s.style.colors = { ...p.colors };
   s.style.radius = p.radius;
   s.style.gap = p.gap;

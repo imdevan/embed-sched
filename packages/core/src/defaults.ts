@@ -6,6 +6,8 @@ export function defaultStyle(): Style {
   const p = PRESETS[0];
   return {
     preset: p.id,
+    customBase: '',
+    savedCustom: null,
     colors: { ...p.colors },
     fontFamily: 'inherit',
     headingFont: 'inherit',

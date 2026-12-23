@@ -1,5 +1,17 @@
 import { useState } from 'react';
-import { FONT_OPTIONS, PRESETS, activePreset, applyPreset, autoTextColor, followTheme, newCategory, nextThemeColor, type Category, type Schedule, type StyleColors } from '@embed-sched/core';
+import {
+  CUSTOM,
+  FONT_OPTIONS,
+  PRESETS,
+  activePreset,
+  applyPreset,
+  autoTextColor,
+  followTheme,
+  markCustom,
+  newCategory,
+  nextThemeColor,
+  restoreCustom,
+  type Category, type Schedule, type StyleColors } from '@embed-sched/core';
 import { ColorField, Field, NumberInput, Section, Select, TextInput, Toggle, move } from './ui';
 
 type Update = (fn: (d: Schedule) => void) => void;
@@ -26,13 +38,35 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
   const [openCat, setOpenCat] = useState<string | null>(null);
   /** A hand edit of a category's colours: it stops following the theme. */
   const setCatColors = (i: number, colors: Partial<Pick<Category, 'color' | 'textColor'>>) =>
-    update((d) => void Object.assign(d.categories[i], colors, { themeColor: null }));
+    update((d) => {
+      markCustom(d);
+      Object.assign(d.categories[i], colors, { themeColor: null });
+    });
   const setStyle = (fn: (st: Schedule['style']) => void) => update((d) => fn(d.style));
+  /** Like setStyle, for settings that belong to the theme (THEME_KEYS): the theme becomes the custom one. */
+  const setTheme = (fn: (st: Schedule['style']) => void) =>
+    update((d) => {
+      markCustom(d);
+      fn(d.style);
+    });
+  const saved = st.savedCustom;
+  const customColors = st.preset === CUSTOM ? st.colors : saved?.look.colors;
+  const customCats = st.preset === CUSTOM ? s.categories : Object.values(saved?.categories ?? {});
 
   return (
     <div className="panel-scroll">
       <Section title="Theme">
         <div className="presets">
+          {customColors && (
+            <button
+              type="button"
+              className={`preset preset-custom ${st.preset === CUSTOM ? 'on' : ''}`}
+              onClick={() => st.preset !== CUSTOM && update(restoreCustom)}
+            >
+              <Swatch colors={customColors} categories={customCats.map((c) => c.color)} />
+              Custom
+            </button>
+          )}
           {PRESETS.map((p) => (
             <button
               type="button"
@@ -40,12 +74,7 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
               className={`preset ${st.preset === p.id ? 'on' : ''}`}
               onClick={() => update((d) => applyPreset(d, p))}
             >
-              <span className="preset-sw" style={{ background: p.colors.background }}>
-                <i style={{ background: p.colors.headerBg }} />
-                {p.categories.slice(0, 5).map((c) => (
-                  <i key={c} style={{ background: c }} />
-                ))}
-              </span>
+              <Swatch colors={p.colors} categories={p.categories} />
               {p.name}
             </button>
           ))}
@@ -97,7 +126,7 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
                     <Toggle
                       label="Auto text colour"
                       checked={!c.textColor}
-                      onChange={(auto) => (auto ? update((d) => void (d.categories[i].textColor = '')) : setCatColors(i, { textColor: autoTextColor(c.color) }))}
+                      onChange={(auto) => setCatColors(i, { textColor: auto ? '' : autoTextColor(c.color) })}
                     />
                     {c.textColor && (
                       <ColorField label="Text" value={c.textColor} onChange={(v) => setCatColors(i, { textColor: v })} />
@@ -143,37 +172,37 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
 
       <Section title="Colours" defaultOpen={false}>
         {COLOR_LABELS.map(([k, label]) => (
-          <ColorField key={k} label={label} value={st.colors[k]} onChange={(v) => setStyle((x) => void ((x.colors[k] = v), (x.preset = 'custom')))} />
+          <ColorField key={k} label={label} value={st.colors[k]} onChange={(v) => setTheme((x) => void (x.colors[k] = v))} />
         ))}
-        <Toggle label="Transparent background" hint="let the website background show through" checked={st.transparentBackground} onChange={(v) => setStyle((x) => void (x.transparentBackground = v))} />
+        <Toggle label="Transparent background" hint="let the website background show through" checked={st.transparentBackground} onChange={(v) => setTheme((x) => void (x.transparentBackground = v))} />
       </Section>
 
       <Section title="Typography" defaultOpen={false}>
         <Field label="Body font">
-          <Select value={st.fontFamily} onChange={(v) => setStyle((x) => void (x.fontFamily = v))} options={fontOptions(st.fontFamily)} />
+          <Select value={st.fontFamily} onChange={(v) => setTheme((x) => void (x.fontFamily = v))} options={fontOptions(st.fontFamily)} />
         </Field>
         <Field label="Heading font">
-          <Select value={st.headingFont} onChange={(v) => setStyle((x) => void (x.headingFont = v))} options={fontOptions(st.headingFont)} />
+          <Select value={st.headingFont} onChange={(v) => setTheme((x) => void (x.headingFont = v))} options={fontOptions(st.headingFont)} />
         </Field>
         <Field label="Base size">
-          <NumberInput value={st.baseFontSize} min={11} max={20} suffix="px" onChange={(v) => setStyle((x) => void (x.baseFontSize = v))} />
+          <NumberInput value={st.baseFontSize} min={11} max={20} suffix="px" onChange={(v) => setTheme((x) => void (x.baseFontSize = v))} />
         </Field>
-        <Toggle label="Uppercase headings" checked={st.uppercaseHeaders} onChange={(v) => setStyle((x) => void (x.uppercaseHeaders = v))} />
+        <Toggle label="Uppercase headings" checked={st.uppercaseHeaders} onChange={(v) => setTheme((x) => void (x.uppercaseHeaders = v))} />
         <p className="hint block">Google fonts load from the web inside the embed; “Inherit” uses your Squarespace site font.</p>
       </Section>
 
       <Section title="Layout" defaultOpen={false}>
         <Field label="Corner radius">
-          <NumberInput value={st.radius} min={0} max={24} suffix="px" onChange={(v) => setStyle((x) => void (x.radius = v))} />
+          <NumberInput value={st.radius} min={0} max={24} suffix="px" onChange={(v) => setTheme((x) => void (x.radius = v))} />
         </Field>
         <Field label="Cell gap">
-          <NumberInput value={st.gap} min={0} max={16} suffix="px" onChange={(v) => setStyle((x) => void (x.gap = v))} />
+          <NumberInput value={st.gap} min={0} max={16} suffix="px" onChange={(v) => setTheme((x) => void (x.gap = v))} />
         </Field>
         <Field label="Min row height">
-          <NumberInput value={st.rowMinHeight} min={28} max={160} suffix="px" onChange={(v) => setStyle((x) => void (x.rowMinHeight = v))} />
+          <NumberInput value={st.rowMinHeight} min={28} max={160} suffix="px" onChange={(v) => setTheme((x) => void (x.rowMinHeight = v))} />
         </Field>
         <Field label="Min room width">
-          <NumberInput value={st.roomMinWidth} min={100} max={360} step={10} suffix="px" onChange={(v) => setStyle((x) => void (x.roomMinWidth = v))} />
+          <NumberInput value={st.roomMinWidth} min={100} max={360} step={10} suffix="px" onChange={(v) => setTheme((x) => void (x.roomMinWidth = v))} />
         </Field>
         <Field label="Max width" hint="0 = full width">
           <NumberInput value={st.maxWidth} min={0} max={2000} step={20} suffix="px" onChange={(v) => setStyle((x) => void (x.maxWidth = v))} />
@@ -206,6 +235,16 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
         )}
       </Section>
     </div>
+  );
+}
+
+function Swatch({ colors, categories }: { colors: StyleColors; categories: string[] }) {
+  return (
+    <span className="preset-sw" style={{ background: colors.background }}>
+      {[colors.headerBg, ...categories.slice(0, 5)].map((c, i) => (
+        <i key={i} style={{ background: c }} />
+      ))}
+    </span>
   );
 }
 

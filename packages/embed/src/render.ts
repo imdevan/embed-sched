@@ -215,7 +215,7 @@ export function renderHtml(s: Schedule, id = embedId(s)): string {
   }
   if (tb.days && s.days.length > 1) {
     toolbar.push(
-      `<div class="es-seg es-days" role="group" aria-label="Day"><button type="button" data-es-day="all">${ICONS.sparkle}${esc(st.fullScheduleLabel || 'Full Schedule')}</button>${s.days
+      `<div class="es-seg es-days" role="group" aria-label="Day"><button type="button" data-es-day="all">${esc(st.fullScheduleLabel || 'Full Schedule')}</button>${s.days
         .map((d) => `<button type="button" data-es-day="${esc(d.id)}">${esc(d.name)}</button>`)
         .join('')}</div>`,
     );
