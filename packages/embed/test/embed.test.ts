@@ -22,6 +22,17 @@ describe('renderEmbed', () => {
     expect(gridEvents).toBe(s.events.length);
   });
 
+  it('can hide categories that are not filters from the legend', () => {
+    const x = structuredClone(s);
+    const legend = () => renderEmbed(x).html.match(/<div class="es-legend">.*?<\/div>/)?.[0] ?? '';
+    expect(legend()).toContain('Closed');
+    x.style.showUnselectable = false;
+    expect(legend()).toBe('');
+    x.style.toolbar.categoryFilter = false;
+    expect(legend()).toContain('Workshops');
+    expect(legend()).not.toContain('Closed');
+  });
+
   it('escapes user content', () => {
     const x = structuredClone(s);
     x.events[0].title = '<img src=x onerror=alert(1)>';

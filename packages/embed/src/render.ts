@@ -241,7 +241,7 @@ export function renderHtml(s: Schedule, id = embedId(s)): string {
     );
   }
   // The legend only lists what the filter chips don't already show.
-  const legendOnly = showFilter ? legendCats.filter((c) => !c.showInFilter) : legendCats;
+  const legendOnly = legendCats.filter((c) => (c.showInFilter ? !showFilter : st.showUnselectable));
   if (tb.legend && legendOnly.length) {
     out.push(
       `<div class="es-legend">${legendOnly

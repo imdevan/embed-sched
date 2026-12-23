@@ -111,6 +111,7 @@ function normStyle(v: unknown): Style {
     timeFormat: v.timeFormat === '24h' ? '24h' : '12h',
     timeColumnRight: bool(v.timeColumnRight, d.timeColumnRight),
     showEventTimes: bool(v.showEventTimes, d.showEventTimes),
+    showUnselectable: bool(v.showUnselectable, d.showUnselectable),
     uppercaseHeaders: bool(v.uppercaseHeaders, d.uppercaseHeaders),
     transparentBackground: bool(v.transparentBackground, d.transparentBackground),
     defaultView: v.defaultView === 'list' ? 'list' : 'grid',

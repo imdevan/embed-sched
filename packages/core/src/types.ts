@@ -118,6 +118,8 @@ export interface Style {
   timeFormat: TimeFormat;
   timeColumnRight: boolean;
   showEventTimes: boolean;
+  /** List categories that are not filters (`showInFilter` off) in the legend. */
+  showUnselectable: boolean;
   uppercaseHeaders: boolean;
   transparentBackground: boolean;
   defaultView: ViewMode;

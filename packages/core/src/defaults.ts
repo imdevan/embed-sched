@@ -20,6 +20,7 @@ export function defaultStyle(): Style {
     timeFormat: '12h',
     timeColumnRight: false,
     showEventTimes: false,
+    showUnselectable: true,
     uppercaseHeaders: true,
     transparentBackground: false,
     defaultView: 'grid',
