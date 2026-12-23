@@ -43,7 +43,7 @@ ${R} .es-seg button:hover{color:var(--es-text)}
 ${R} .es-views button[aria-pressed=true]{color:var(--es-text);border-color:var(--es-accent);box-shadow:0 0 0 1px var(--es-accent) inset}
 ${R} .es-days button{text-transform:${upper}}
 ${R} .es-days button[aria-pressed=true]{background:var(--es-head-bg);color:var(--es-head-fg)}
-${R} .es-search{flex:1 1 200px;min-width:160px;display:flex;align-items:center;gap:.5em;padding:.5em .85em;border:1px solid var(--es-border);border-radius:calc(var(--es-radius) + 4px);color:var(--es-muted);background:transparent}
+${R} .es-search{flex:1 1 200px;min-width:160px;align-self:stretch;min-height:calc(2.1855em + 10px);display:flex;align-items:center;gap:.5em;padding:.5em .85em;border:1px solid var(--es-border);border-radius:calc(var(--es-radius) + 4px);color:var(--es-muted);background:transparent}
 ${R} .es-search input{all:unset;flex:1;min-width:0;color:var(--es-text);font-family:var(--es-font);font-size:.95em}
 ${R} .es-search input::placeholder{color:var(--es-muted);opacity:1}
 ${R} .es-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
