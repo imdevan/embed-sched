@@ -3,19 +3,19 @@ import { uid } from './id';
 import { PRESETS } from './presets';
 import { SCHEMA_VERSION, type Schedule, type ScheduleEvent } from './types';
 
-/** A weekend dance event schedule as a ready-made example. */
+/** An invented arts-and-crafts weekend as a ready-made example. Not based on a real event; hosts are teams, never people. */
 export function sampleSchedule(): Schedule {
-  const R = { main: uid('r_'), willow: uid('r_'), cedar: uid('r_') };
+  const R = { hall: uid('r_'), studio: uid('r_'), lab: uid('r_'), garden: uid('r_') };
   const C = {
     ws: uid('c_'),
-    comp: uid('c_'),
-    awards: uid('c_'),
-    intensive: uid('c_'),
+    contest: uid('c_'),
+    talk: uid('c_'),
+    long: uid('c_'),
     social: uid('c_'),
     note: uid('c_'),
     closed: uid('c_'),
   };
-  const D = { thu: uid('d_'), fri: uid('d_'), sat: uid('d_'), sun: uid('d_') };
+  const D = { fri: uid('d_'), sat: uid('d_'), sun: uid('d_') };
   const events: ScheduleEvent[] = [];
   const add = (
     dayId: string,
@@ -42,117 +42,63 @@ export function sampleSchedule(): Schedule {
       ...extra,
     });
 
-  const BIB = 'You must register AND pick up your bib at least 2 hours before your competition block.';
-  const WSDC =
-    'Proof of WSDC level required (registry number on device or printout).\nNon-competitors must have prior coach approval.\nVerification will be checked at the door.';
-
-  // Thursday
-  add(D.thu, [], '19:30', '20:00', C.social, 'Open Dancing for Workshop Participants');
-  add(D.thu, [], '20:00', '21:00', C.ws, 'Opening Workshop', { people: 'Justin Time & Polly Rhythm' });
-  add(D.thu, [], '21:00', '03:30', C.social, 'Social Dancing!');
-
   // Friday
-  add(D.fri, ['main'], '13:00', '14:00', C.ws, 'Anchors Aweigh', { people: 'Rhoda Boat', details: 'All Levels' });
-  add(D.fri, ['main'], '14:00', '15:00', C.ws, 'Sugar Push It Real Good', { people: 'Candy Kane', details: 'All Levels' });
-  add(D.fri, ['main'], '15:00', '16:00', C.ws, 'Whip It Good', { people: 'Lash Larue', details: 'All Levels' });
-  add(D.fri, ['main'], '16:00', '17:00', C.ws, 'Musicality for the Rhythmically Challenged', { people: 'Bea Tmatch', details: 'All Levels' });
-  add(D.fri, ['main'], '17:00', '18:00', C.ws, 'Bumper Cars No More', { people: 'Al Lee Way', details: 'Floor Craft' });
-  add(D.fri, ['willow', 'cedar'], '13:00', '15:00', C.note, 'Reminder', { details: BIB });
-  add(D.fri, ['willow'], '16:00', '17:00', C.ws, 'Connect Four: Partner Connection', { people: 'Hugh Nison', details: 'All Levels' });
-  add(D.fri, ['willow'], '17:00', '18:00', C.ws, 'Judge Me Gently', { people: 'Mark Scorecard', details: 'WSDC Intermediate+ Competitor Prep' });
-  add(D.fri, ['cedar'], '15:00', '18:00', C.intensive, '3 Hour Intensive', {
-    people: 'Sal Sa & Cha Cha Rodriguez',
-    details: 'All Levels\n(Separate Payment Required)',
+  add(D.fri, ['hall'], '15:00', '16:30', C.talk, 'Doors Open & Check-In', { people: 'Welcome Team', location: 'Front desk' });
+  add(D.fri, ['studio', 'lab'], '15:00', '16:30', C.note, 'Before You Start', {
+    details: 'Pick up an apron and a name tag at the front desk.\nClosed shoes are needed in the Tool Lab.',
   });
-  add(D.fri, ['main'], '18:00', '19:00', C.comp, 'Floor Trials', { details: 'Only One Hour', reminder: true });
-  add(D.fri, ['willow'], '18:00', '19:00', C.ws, 'Bib There, Done That', { details: 'Novice Competitor Workshop Prep' });
-  add(D.fri, ['main'], '19:00', '19:30', C.social, 'Open Dancing');
-  add(D.fri, ['main'], '19:30', '20:00', C.awards, 'Opening Ceremonies');
-  add(D.fri, ['main'], '20:00', '22:00', C.comp, 'All American – Prelims');
-  add(D.fri, ['main'], '22:00', '22:30', C.comp, 'AS/Champ SS Prelims');
-  add(D.fri, ['main'], '22:30', '23:00', C.comp, 'All American Finals');
-  add(D.fri, ['main'], '23:00', '00:00', C.comp, 'AS/Champs SS Spotlight Finals');
-  add(D.fri, ['willow', 'cedar'], '19:00', '00:00', C.note, 'Please Note for WSDC Leveled Workshops', { details: WSDC });
-  add(D.fri, ['main'], '00:00', '06:30', C.social, 'Social Dancing', { people: 'Medievil Theme' });
-  add(D.fri, ['willow', 'cedar'], '00:30', '06:30', C.awards, 'Silver Foxtrot Soirée', { location: 'Lindy Loft' });
+  add(D.fri, ['hall'], '16:30', '17:00', C.talk, 'Welcome & House Tour', { people: 'Welcome Team' });
+  add(D.fri, ['studio'], '17:00', '18:30', C.ws, 'Paper Folding Basics', { people: 'Paper Team', details: 'Beginners welcome' });
+  add(D.fri, ['lab'], '17:00', '18:30', C.ws, 'Build a Birdhouse', { people: 'Wood Team', details: 'All materials included' });
+  add(D.fri, ['garden'], '17:00', '18:00', C.ws, 'Pressed Flower Cards', { people: 'Garden Team' });
+  add(D.fri, ['hall'], '18:30', '19:30', C.social, 'Soup & Bread Supper', { details: 'Vegetarian and vegan options' });
+  add(D.fri, ['studio', 'lab'], '18:30', '19:30', C.closed, 'Rooms Closed for Cleaning', { reminder: true });
+  add(D.fri, ['hall'], '19:30', '21:00', C.contest, 'Tallest Paper Tower', { details: 'Teams of four\nTape is not allowed' });
+  add(D.fri, ['studio'], '19:30', '21:00', C.ws, 'Lantern Making', { people: 'Paper Team', details: 'Bring your lantern to the garden afterwards' });
+  add(D.fri, ['garden'], '21:00', '22:00', C.social, 'Lantern Walk', { location: 'Meet at the garden gate' });
+  add(D.fri, ['hall', 'studio'], '22:00', '00:30', C.social, 'Board Games & Cocoa');
 
   // Saturday
-  add(D.sat, ['main'], '10:00', '11:15', C.closed, 'Ballroom Closed for Floor Trials', { details: 'Draw for Order at 10 AM', reminder: true });
-  add(D.sat, ['willow'], '10:00', '11:00', C.ws, 'Tuck It, Turn It, Own It', { people: 'Twyla Turner', details: 'WSDC Novice+' });
-  add(D.sat, ['cedar'], '10:00', '11:00', C.ws, 'Asking Without Awkwarding', { details: 'Social Dancer' });
-  add(D.sat, ['willow'], '11:00', '12:00', C.ws, 'Syncopation Station', { people: 'Tripp L. Step', details: 'WSDC Intermediate+' });
-  add(D.sat, ['cedar'], '11:00', '13:00', C.intensive, 'Intermediate/Advanced Intensive', {
-    details: '(Separate Payment Required)',
+  add(D.sat, [], '09:00', '09:30', C.social, 'Coffee & Morning Announcements');
+  add(D.sat, ['hall'], '09:30', '10:30', C.talk, 'Where Colors Come From', { people: 'Dye Team', details: 'Talk with samples to touch' });
+  add(D.sat, ['studio'], '09:30', '11:00', C.ws, 'Watercolor Skies', { people: 'Paint Team', details: 'All levels' });
+  add(D.sat, ['lab'], '09:30', '12:30', C.long, 'Make a Three-Legged Stool', {
+    people: 'Wood Team',
+    details: 'Three-hour session\nSign up at the front desk',
   });
-  add(D.sat, ['main'], '11:15', '11:45', C.social, 'Open Dancing in Starlight Ballroom');
-  add(D.sat, ['main'], '11:45', '12:00', C.comp, 'Comp Line-Ups', { details: 'Novice Heat 1 & 2 must be lined up at this time' });
-  add(D.sat, ['main'], '12:00', '16:30', C.comp, 'Novice & Newcomer J&J', {
-    details:
-      'Novice J&J Prelims\nNewcomer J&J Prelims\nNovice Quarters\nNewcomer Semis\nNovice Semis\nNewcomer Finals\nNovice Finals',
+  add(D.sat, ['garden'], '10:00', '11:30', C.ws, 'Natural Dye Pots', { people: 'Dye Team', details: 'Wear something you can stain' });
+  add(D.sat, ['hall'], '10:30', '12:30', C.contest, 'Cardboard Boat Build', { details: 'Design\nBuild\nFloat test' });
+  add(D.sat, ['studio'], '11:00', '12:30', C.ws, 'Block Printing on Fabric', { people: 'Print Team', details: 'Bring a plain tote or shirt' });
+  add(D.sat, ['hall', 'studio', 'lab'], '12:30', '13:30', C.closed, 'Lunch Break: Indoor Rooms Closed', { reminder: true });
+  add(D.sat, ['garden'], '12:30', '13:30', C.social, 'Picnic Lunch', { details: 'Moves to the Main Hall if it rains' });
+  add(D.sat, ['hall'], '13:30', '16:00', C.social, 'Swap Table & Open Making', { details: 'Bring spare supplies, take what you need' });
+  add(D.sat, ['studio'], '13:30', '15:00', C.ws, 'Hand-Built Clay Mugs', { people: 'Clay Team', details: 'Beginners welcome' });
+  add(D.sat, ['lab'], '13:30', '14:30', C.ws, 'Fix a Wobbly Chair', { people: 'Repair Team' });
+  add(D.sat, ['garden'], '13:30', '15:30', C.long, 'Willow Basket Weaving', { people: 'Garden Team', details: 'Two-hour session\nLimited to 12 places' });
+  add(D.sat, ['lab'], '14:30', '16:00', C.ws, 'Simple Circuits with Lights', { people: 'Electronics Team', details: 'Ages 12 and up' });
+  add(D.sat, ['studio'], '15:00', '16:00', C.ws, 'Glazing for Beginners', { people: 'Clay Team' });
+  add(D.sat, ['hall'], '16:00', '17:30', C.contest, 'Mystery Box Challenge', { details: 'Round one\nRound two\nFinal' });
+  add(D.sat, ['studio', 'lab'], '16:00', '17:30', C.note, 'Kiln Drop-Off', {
+    details: 'Leave clay pieces on the marked shelf by 5:30 PM to have them fired overnight.',
   });
-  add(D.sat, ['willow'], '12:00', '13:00', C.ws, 'Arms Race: Styling for Leads', { people: 'Elle Bow', details: 'All Levels' });
-  add(D.sat, ['willow'], '13:00', '14:00', C.ws, 'Follow That Follow', { details: 'All Levels' });
-  add(D.sat, ['cedar'], '13:00', '14:00', C.ws, 'Lead Me Not Into Temptation', { people: 'Guy Ding', details: 'WSDC Advanced+' });
-  add(D.sat, ['willow'], '14:00', '15:00', C.ws, 'Star Power', { people: 'Stella Performance', details: 'WSDC All Star' });
-  add(D.sat, ['cedar'], '14:00', '15:00', C.ws, 'Hip Hip Hooray: Body Isolation', { people: 'Shake Spear', details: 'All Levels' });
-  add(D.sat, ['willow', 'cedar'], '15:00', '16:30', C.closed, 'Reset for Beginner Boot Camp');
-  add(D.sat, ['main'], '16:30', '19:00', C.comp, 'Intermediate & Advanced J&J', {
-    details:
-      'Intermediate J&J Prelims\nAdvanced J&J Prelims\nIntermediate J&J Semis\nAdvanced J&J Semis\nIntermediate J&J Finals\nAdvanced J&J Finals',
-  });
-  add(D.sat, ['willow', 'cedar'], '16:30', '19:00', C.awards, 'Beginner Boot Camp');
-  add(D.sat, ['main'], '19:00', '20:00', C.closed, 'Ballroom Closed for Dinner Break/Cleaning', {
-    details: 'Floor Available for Exhibition Practice',
-    reminder: true,
-  });
-  add(D.sat, ['willow', 'cedar'], '19:00', '20:00', C.social, 'Open Dancing');
-  add(D.sat, ['main'], '20:00', '20:30', C.social, 'Ballroom Open', {
-    people: 'Pajama Party',
-  });
-  add(D.sat, ['main'], '20:30', '21:00', C.comp, 'Exhibitions');
-  add(D.sat, ['main'], '21:00', '22:00', C.comp, 'Rising Star');
-  add(D.sat, ['main'], '22:00', '23:45', C.comp, 'Champions J&J', {
-    details: 'Champions J&J Prelims\nChampions J&J Spotlight Finals',
-  });
-  add(D.sat, ['willow', 'cedar'], '20:00', '00:00', C.note, 'Access & Safety Form', { details: 'QR code TBD' });
-  add(D.sat, ['main'], '23:45', '00:00', C.awards, 'Awards and Group Photo');
-  add(D.sat, ['main'], '00:00', '07:30', C.social, 'Social Dancing');
-  add(D.sat, ['willow', 'cedar'], '00:00', '02:00', C.awards, 'Pride & Groove Party', {
-    location: 'Lindy Loft',
-    details: 'Immediately after Awards to 2 AM',
-  });
+  add(D.sat, ['hall'], '19:00', '20:00', C.talk, 'Show & Tell', { details: 'Three minutes each, everyone welcome' });
+  add(D.sat, ['hall', 'studio'], '20:00', '00:00', C.social, 'Costume Craft Party', { details: 'Wear something you made' });
+  add(D.sat, ['garden'], '20:30', '23:00', C.social, 'Campfire Stories', { location: 'Fire pit' });
+  add(D.sat, ['hall'], '00:00', '01:30', C.social, 'Late-Night Knitting Circle');
 
   // Sunday
-  add(D.sun, ['main'], '10:00', '11:00', C.ws, 'Survive the Social', { details: 'Social Dancer' });
-  add(D.sun, ['willow'], '10:00', '11:00', C.ws, 'Pass the Pass', { people: 'Lefty Side', details: 'All Levels' });
-  add(D.sun, ['cedar'], '10:00', '12:00', C.intensive, 'Authentic Expression While Fulfilling the Qualities that Define WCS', {
-    people: 'Anita Partner',
-    details: 'Intensive · Separate Payment Required',
-  });
-  add(D.sun, ['main'], '11:00', '12:00', C.ws, 'Slot Machine', { people: 'Jack Pott', details: 'All Levels' });
-  add(D.sun, ['willow'], '11:00', '12:00', C.ws, 'Bone Up on Alignment', { people: 'Spina Straight', details: 'Franklin Method' });
-  add(D.sun, ['main'], '12:00', '12:15', C.social, 'Open Dancing');
-  add(D.sun, ['willow'], '12:00', '13:00', C.ws, 'Blues Clues', { details: 'Social' });
-  add(D.sun, ['main'], '12:15', '12:30', C.comp, 'High-Low SS – Low Lead Line-up');
-  add(D.sun, ['main'], '12:30', '14:30', C.comp, 'High-Low Strictly Swing', {
-    details: 'High-Low SS – Low Lead Prelims\nHigh-Low SS – Low Follows Prelims\nHigh-Low – Low Leads Finals\nHigh-Low – Low Follows Finals',
-  });
-  add(D.sun, ['willow'], '13:00', '14:00', C.ws, 'Spin Doctor', { people: 'Dee Zee', details: 'Social' });
-  add(D.sun, ['cedar'], '13:00', '14:00', C.ws, 'Footwork Fiesta', { people: 'Phil Mysole' });
-  add(D.sun, ['willow'], '14:00', '15:00', C.ws, 'Breaking the Pattern');
-  add(D.sun, ['cedar'], '14:00', '15:00', C.ws, 'Swing State of Mind', { people: 'Sway Z. Daze' });
-  add(D.sun, ['main'], '14:30', '17:15', C.comp, 'Masters & All-Star J&J', {
-    details: 'Masters J&J Prelims\nAll-Star J&J Prelims\nMasters J&J Finals\nAll-Star J&J Spotlight Finals',
-  });
-  add(D.sun, ['willow'], '15:00', '16:00', C.ws, 'Dip It Low (Safely)', { people: 'Lowe Ryder' });
-  add(D.sun, ['willow'], '16:00', '20:30', C.note, 'InstaFeedback Form', { details: 'QR code TBD' });
-  add(D.sun, ['main'], '17:30', '18:00', C.awards, 'Awards & Closing Ceremony');
-  add(D.sun, ['main'], '18:00', '20:30', C.closed, 'Starlight Ballroom is Now Closed');
-  add(D.sun, ['cedar'], '19:30', '20:30', C.ws, 'Free Community Workshop: Swing Out Loud', { people: 'Cam Unity' });
-  add(D.sun, ['main', 'willow'], '20:30', '04:30', C.social, 'Sunday Night Social Dancing', {
-    details: 'Head over to Cedar Room! →',
-  });
-  add(D.sun, ['cedar'], '20:30', '04:30', C.social, 'FREE Social Dance', { location: 'Cedar Room' });
+  add(D.sun, ['garden'], '09:00', '10:00', C.social, 'Slow Breakfast');
+  add(D.sun, ['hall'], '10:00', '11:00', C.talk, 'Setting Up a Tiny Workspace', { people: 'Repair Team' });
+  add(D.sun, ['studio'], '10:00', '12:00', C.long, 'Stitch Your Own Notebook', { people: 'Paper Team', details: 'Two-hour session\nSign up at the front desk' });
+  add(D.sun, ['lab'], '10:00', '11:00', C.ws, 'Sharpening Hand Tools', { people: 'Wood Team', details: 'Bring one tool of your own' });
+  add(D.sun, ['garden'], '10:30', '12:00', C.ws, 'Kite Making', { people: 'Garden Team', details: 'All ages' });
+  add(D.sun, ['hall'], '11:00', '12:00', C.ws, 'Mending Clothes by Hand', { people: 'Textile Team' });
+  add(D.sun, ['lab'], '11:00', '12:00', C.ws, 'Wire Sculpture', { people: 'Metal Team' });
+  add(D.sun, ['hall', 'studio'], '12:00', '13:00', C.social, 'Leftovers Lunch');
+  add(D.sun, ['garden'], '13:00', '14:00', C.contest, 'Kite Flying Contest', { details: 'Longest flight\nBest decoration' });
+  add(D.sun, ['studio', 'lab'], '13:00', '14:30', C.note, 'Collect Your Projects', { details: 'Fired clay pieces are on the shelf by the door.' });
+  add(D.sun, ['hall'], '14:30', '15:30', C.talk, 'Prizes & Goodbye');
+  add(D.sun, [], '15:30', '16:30', C.closed, 'Pack-Up: All Rooms Closed', { reminder: true });
 
   const style = defaultStyle();
   const palette = PRESETS[0].categories;
@@ -160,53 +106,52 @@ export function sampleSchedule(): Schedule {
   return {
     schemaVersion: SCHEMA_VERSION,
     id: uid('s_'),
-    name: 'Weekend Event (example)',
+    name: 'Craft Weekend (example)',
     title: '',
     linkDates: true,
-    footer: 'See you next year! April 13–16, 2028',
+    footer: 'Thanks for making things with us!',
     rooms: [
-      { id: R.main, name: 'Starlight Ballroom' },
-      { id: R.willow, name: 'Willow Room' },
-      { id: R.cedar, name: 'Cedar Room' },
+      { id: R.hall, name: 'Main Hall' },
+      { id: R.studio, name: 'Art Studio' },
+      { id: R.lab, name: 'Tool Lab' },
+      { id: R.garden, name: 'Garden' },
     ],
     categories: [
       { id: C.ws, name: 'Workshops', color: palette[0], textColor: '', themeColor: 0, showInFilter: true },
-      { id: C.comp, name: 'Competitions', color: palette[1], textColor: '', themeColor: 1, showInFilter: true },
-      { id: C.awards, name: 'Awards & Other', color: palette[2], textColor: '', themeColor: 2, showInFilter: true },
-      { id: C.intensive, name: 'Intensives', color: palette[3], textColor: '', themeColor: 3, showInFilter: true },
-      { id: C.social, name: 'Social Dancing', color: palette[4], textColor: '', themeColor: 4, showInFilter: true },
+      { id: C.contest, name: 'Contests', color: palette[1], textColor: '', themeColor: 1, showInFilter: true },
+      { id: C.talk, name: 'Talks & Gatherings', color: palette[2], textColor: '', themeColor: 2, showInFilter: true },
+      { id: C.long, name: 'Long Sessions', color: palette[3], textColor: '', themeColor: 3, showInFilter: true },
+      { id: C.social, name: 'Social', color: palette[4], textColor: '', themeColor: 4, showInFilter: true },
       { id: C.note, name: 'Notes', color: palette[5], textColor: '', themeColor: 5, showInFilter: true },
       { id: C.closed, name: 'Closed', color: palette[6], textColor: '', themeColor: 6, showInFilter: false },
     ],
     days: [
-      { id: D.thu, name: 'Thursday', subtitle: 'Starlight Ballroom', notes: '', roomIds: [R.main], date: '2026-04-02', dayStart: '06:00' },
       {
         id: D.fri,
         name: 'Friday',
-        subtitle: 'Glow Time',
-        notes: 'Black lights will be on til 2 AM.',
-        roomIds: [R.main, R.willow, R.cedar],
-        date: '2026-04-03',
-        dayStart: '07:00',
+        subtitle: 'Settling In',
+        notes: 'Check-in stays open until 8 PM.',
+        roomIds: [R.hall, R.studio, R.lab, R.garden],
+        date: '2027-06-11',
+        dayStart: '06:00',
       },
       {
         id: D.sat,
         name: 'Saturday',
-        subtitle: 'Dress Up, Dress Down, Dress for You',
-        notes: 'Reminder: ' + BIB,
-        roomIds: [R.main, R.willow, R.cedar],
-        date: '2026-04-04',
-        dayStart: '08:00',
+        subtitle: 'Hands-On Day',
+        notes: 'Long sessions need a sign-up at the front desk.\nPlease leave each table as you found it.',
+        roomIds: [R.hall, R.studio, R.lab, R.garden],
+        date: '2027-06-12',
+        dayStart: '06:00',
       },
       {
         id: D.sun,
         name: 'Sunday',
         subtitle: '',
-        notes:
-          'You must register and pick up your bib if needed for Sunday competitions by 10:00 AM.\nWSDC Workshops: WSDC level verification required (registry # on device/printout) or prior coach approval. Will be checked at the door.',
-        roomIds: [R.main, R.willow, R.cedar],
-        date: '2026-04-05',
-        dayStart: '08:00',
+        notes: 'Take all finished projects home by 3:30 PM.',
+        roomIds: [R.hall, R.studio, R.lab, R.garden],
+        date: '2027-06-13',
+        dayStart: '06:00',
       },
     ],
     events,

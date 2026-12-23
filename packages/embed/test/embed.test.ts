@@ -103,7 +103,7 @@ describe('renderEmbed', () => {
     x.linkDates = false;
     x.days.forEach((d, i) => (d.date = i === 0 ? '2026-04-02' : ''));
     const html = renderEmbed(x).html;
-    const dated = x.events.filter((e) => e.dayId === x.days[0].id).length;
+    const dated = x.events.filter((e) => e.dayId === x.days[0].id && !e.reminder).length;
     expect(html.match(/calendar\.google\.com/g)!.length).toBe(dated);
     expect(html.match(/data-es-ics=/g)!.length).toBe(dated);
     x.style.toolbar.calendar = false;
