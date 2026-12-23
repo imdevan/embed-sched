@@ -64,19 +64,19 @@ describe('layout', () => {
   it('spans multi-room events across columns and rows', () => {
     const sat = s.days.find((d) => d.name === 'Saturday')!;
     const L = computeDayLayout(s, sat);
-    expect(L.rooms.map((r) => r.name)).toEqual(['Starlight Ballroom', 'Willow Room', 'Cedar Room']);
-    const comps = L.placements.find((p) => p.event.title === 'Novice & Newcomer J&J')!;
-    expect(comps.colStart).toBe(0);
-    expect(comps.colEnd).toBe(1);
-    expect(comps.rowEnd - comps.rowStart).toBeGreaterThan(2);
-    const camp = L.placements.find((p) => p.event.title === 'Beginner Boot Camp')!;
-    expect([camp.colStart, camp.colEnd]).toEqual([1, 3]);
-    // late-night social dancing sorts last
+    expect(L.rooms.map((r) => r.name)).toEqual(['Main Hall', 'Art Studio', 'Tool Lab', 'Garden']);
+    const boats = L.placements.find((p) => p.event.title === 'Cardboard Boat Build')!;
+    expect(boats.colStart).toBe(0);
+    expect(boats.colEnd).toBe(1);
+    expect(boats.rowEnd - boats.rowStart).toBeGreaterThan(2);
+    const lunch = L.placements.find((p) => p.event.title === 'Lunch Break: Indoor Rooms Closed')!;
+    expect([lunch.colStart, lunch.colEnd]).toEqual([0, 3]);
+    // the late-night event sorts last
     expect(L.placements.at(-1)!.start).toBeGreaterThanOrEqual(1440);
   });
   it('reports overlaps', () => {
     const copy = structuredClone(s);
-    const ev = copy.events.find((e) => e.title === 'Anchors Aweigh')!;
+    const ev = copy.events.find((e) => e.title === 'Build a Birdhouse')!;
     copy.events.push({ ...ev, id: 'x', title: 'Clash' });
     expect(scheduleWarnings(copy).some((w) => w.includes('Clash'))).toBe(true);
   });
@@ -84,27 +84,26 @@ describe('layout', () => {
 
 describe('reminders', () => {
   const s = sampleSchedule();
-  it('marks the sample notes, floor trials and floor cleanup as reminders', () => {
+  it('marks the sample notes and room closures as reminders', () => {
     const rem = s.events.filter((e) => e.reminder).map((e) => e.title);
     expect(rem).toEqual(
       expect.arrayContaining([
-        'Reminder',
-        'Please Note for WSDC Leveled Workshops',
-        'Floor Trials',
-        'Ballroom Closed for Floor Trials',
-        'Ballroom Closed for Dinner Break/Cleaning',
+        'Before You Start',
+        'Kiln Drop-Off',
+        'Rooms Closed for Cleaning',
+        'Lunch Break: Indoor Rooms Closed',
       ]),
     );
-    expect(s.events.find((e) => e.title === 'Opening Workshop')!.reminder).toBe(false);
+    expect(s.events.find((e) => e.title === 'Paper Folding Basics')!.reminder).toBe(false);
   });
   it('never reports a reminder as an overlap', () => {
     const copy = structuredClone(s);
-    const ev = copy.events.find((e) => e.title === 'Anchors Aweigh')!;
+    const ev = copy.events.find((e) => e.title === 'Build a Birdhouse')!;
     copy.events.push({ ...ev, id: 'r1', title: 'Heads up', reminder: true });
     expect(scheduleWarnings(copy)).toEqual([]);
     // a reminder between two clashing events doesn't hide the real clash
     copy.events.push({ ...ev, id: 'x1', title: 'Clash' });
-    expect(scheduleWarnings(copy).some((w) => w.includes('Clash') && w.includes('Anchors Aweigh'))).toBe(true);
+    expect(scheduleWarnings(copy).some((w) => w.includes('Clash') && w.includes('Build a Birdhouse'))).toBe(true);
   });
   it('defaults to false on import and keeps true', () => {
     const [a] = parseImport(JSON.stringify({ days: [{ id: 'd' }], events: [{ dayId: 'd' }, { dayId: 'd', reminder: true }] }));
@@ -167,23 +166,23 @@ describe('linked dates', () => {
     const s = sampleSchedule();
     s.days[0].date = '2026-12-31';
     linkDayDates(s);
-    expect(s.days.map((d) => d.date)).toEqual(['2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']);
+    expect(s.days.map((d) => d.date)).toEqual(['2026-12-31', '2027-01-01', '2027-01-02']);
   });
 
   it('leaves dates alone when unlinked or without a start date', () => {
     const s = sampleSchedule();
     s.linkDates = false;
     s.days[0].date = '2030-01-01';
-    expect(linkDayDates(s).days[1].date).toBe('2026-04-03');
+    expect(linkDayDates(s).days[1].date).toBe('2027-06-12');
     s.linkDates = true;
     s.days[0].date = '';
-    expect(linkDayDates(s).days[1].date).toBe('2026-04-03');
+    expect(linkDayDates(s).days[1].date).toBe('2027-06-12');
   });
 
   it('re-links on import', () => {
     const s = sampleSchedule();
     s.days[2].date = '1999-01-01';
-    expect(normalizeSchedule(JSON.parse(JSON.stringify(s))).days[2].date).toBe('2026-04-04');
+    expect(normalizeSchedule(JSON.parse(JSON.stringify(s))).days[2].date).toBe('2027-06-13');
   });
 });
 

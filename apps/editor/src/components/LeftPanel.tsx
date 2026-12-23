@@ -38,7 +38,7 @@ export function LeftPanel(p: LeftPanelProps) {
           <TextInput value={s.name} onChange={(v) => update((d) => void (d.name = v))} />
         </Field>
         <Field label="Heading" hint="optional, shown above the schedule">
-          <TextInput value={s.title} onChange={(v) => update((d) => void (d.title = v))} placeholder="e.g. Weekend Schedule" />
+          <TextInput value={s.title} onChange={(v) => update((d) => void (d.title = v))} placeholder="Schedule title" />
         </Field>
         <Field label="Footer" hint="optional">
           <TextArea value={s.footer} onChange={(v) => update((d) => void (d.footer = v))} placeholder="See you next year!" />
@@ -419,10 +419,10 @@ function EventRow(props: {
             onChange={(v) => set((e) => (e.reminder = v))}
           />
           <Field label="People / host" wide>
-            <TextInput value={ev.people} onChange={(v) => set((e) => (e.people = v))} placeholder="e.g. Kelly & Ryan" />
+            <TextInput value={ev.people} onChange={(v) => set((e) => (e.people = v))} placeholder="Name or team" />
           </Field>
           <Field label="Location note" wide>
-            <TextInput value={ev.location} onChange={(v) => set((e) => (e.location = v))} placeholder="e.g. In the foyer" />
+            <TextInput value={ev.location} onChange={(v) => set((e) => (e.location = v))} placeholder="Where to go or meet" />
           </Field>
           <Field label="Details" hint="one per line" wide>
             <TextArea value={ev.details} onChange={(v) => set((e) => (e.details = v))} rows={3} />
