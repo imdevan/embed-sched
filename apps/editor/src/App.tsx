@@ -115,6 +115,14 @@ function Editor({ initial }: { initial: Schedule }) {
     [replace],
   );
 
+  const showInLibrary = async () => {
+    setModal('library');
+    if (saveState === 'saved') return;
+    // Flush the pending autosave so the library lists the latest version.
+    await saveNow(schedule);
+    setLibKey((k) => k + 1);
+  };
+
   const openById = async (id: string) => {
     await saveSchedule(schedule);
     const s = await getSchedule(id);
@@ -324,9 +332,14 @@ function Editor({ initial }: { initial: Schedule }) {
           ◧
         </button>
         <input className="name" value={schedule.name} onChange={(e) => update((d) => void (d.name = e.target.value))} aria-label="Schedule name" />
-        <span className={`save-state ${saveState}`} title="Changes save automatically to this browser">
+        <button
+          type="button"
+          className={`save-state ${saveState}`}
+          onClick={showInLibrary}
+          title="Changes save automatically to this browser. Click to show this schedule in the library"
+        >
           {saveState === 'saved' ? '● Saved' : saveState === 'saving' ? '○ Saving…' : '⚠ Not saved'}
-        </span>
+        </button>
         <div className="tb-group">
           <button type="button" className="icon-btn" onClick={undo} disabled={!canUndo} title="Undo (Ctrl/⌘+Z)">
             ↶

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Schedule } from '@embed-sched/core';
 import { renderEmbed, renderStandalonePage } from '@embed-sched/embed';
 import { listSchedules, type ScheduleSummary } from '@embed-sched/storage';
@@ -96,6 +96,15 @@ export function LibraryModal(props: {
   useEffect(() => {
     listSchedules().then(setItems).catch(() => setItems([]));
   }, [props.refreshKey]);
+  // Select the open schedule once, when it first appears in the list.
+  const currentRef = useRef<HTMLButtonElement>(null);
+  const didSelect = useRef(false);
+  useEffect(() => {
+    if (didSelect.current || !currentRef.current) return;
+    didSelect.current = true;
+    currentRef.current.focus({ preventScroll: true });
+    currentRef.current.scrollIntoView({ block: 'center' });
+  }, [items]);
   return (
     <Modal title="Saved schedules" onClose={props.onClose} wide>
       <div className="lib-actions">
@@ -119,7 +128,13 @@ export function LibraryModal(props: {
         {items?.length === 0 && <li className="muted">Nothing saved yet.</li>}
         {items?.map((it) => (
           <li key={it.id} className={it.id === props.currentId ? 'current' : ''}>
-            <button type="button" className="lib-open" onClick={() => props.onOpen(it.id)}>
+            <button
+              type="button"
+              className="lib-open"
+              ref={it.id === props.currentId ? currentRef : undefined}
+              aria-current={it.id === props.currentId ? 'true' : undefined}
+              onClick={() => props.onOpen(it.id)}
+            >
               <span className="lib-name">{it.name || 'Untitled'}</span>
               <span className="muted small">
                 {it.days} days · {it.events} events · edited {timeAgo(it.updatedAt)}

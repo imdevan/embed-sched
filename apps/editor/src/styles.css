@@ -59,7 +59,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .topbar .name:hover { border-color: var(--line); }
 .topbar .name:focus { border-color: var(--accent); outline: none; background: var(--panel-2); }
-.save-state { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.save-state { font-size: 12px; color: var(--muted); white-space: nowrap; background: none; border: 0; border-radius: 6px; padding: 4px 6px; cursor: pointer; }
+.save-state:hover { background: var(--panel-2); }
 .save-state.saved { color: var(--ok); }
 .save-state.error { color: var(--danger); }
 .tb-group { display: flex; gap: 2px; margin-left: 6px; }
@@ -251,7 +252,7 @@ kbd { display: inline-block; min-width: 20px; text-align: center; padding: 1px 6
 .lib-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .lib { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .lib li { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: var(--r); padding: 6px; }
-.lib li.current { border-color: var(--accent); }
+.lib li.current { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .lib-open { flex: 1; display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; cursor: pointer; padding: 4px 6px; border-radius: 6px; min-width: 0; }
 .lib-open:hover { background: var(--panel-2); }
 .lib-name { font-weight: 650; }
