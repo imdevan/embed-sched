@@ -12,6 +12,8 @@ export interface Category {
   color: string;
   /** Text colour; empty = automatic contrast. */
   textColor: string;
+  /** Slot in the theme's category colours, so the colour changes with the theme. null = hand-picked. */
+  themeColor: number | null;
   /** Show in the legend / category filter of the embed. */
   showInFilter: boolean;
 }

@@ -21,6 +21,13 @@ import {
   googleCalendarUrl,
   icsFile,
   icsFileName,
+  PRESETS,
+  THEME_COLOR_COUNT,
+  activePreset,
+  applyPreset,
+  contrastRatio,
+  followTheme,
+  nextThemeColor,
 } from '../src';
 
 describe('time', () => {
@@ -54,7 +61,7 @@ describe('layout', () => {
   it('spans multi-room events across columns and rows', () => {
     const sat = s.days.find((d) => d.name === 'Saturday')!;
     const L = computeDayLayout(s, sat);
-    expect(L.rooms.map((r) => r.name)).toEqual(['Grand Ballroom', 'Evergreen AB', 'Evergreen EF']);
+    expect(L.rooms.map((r) => r.name)).toEqual(['Starlight Ballroom', 'Willow Room', 'Cedar Room']);
     const comps = L.placements.find((p) => p.event.title === 'Novice & Newcomer J&J')!;
     expect(comps.colStart).toBe(0);
     expect(comps.colEnd).toBe(1);
@@ -211,5 +218,68 @@ describe('calendar', () => {
     expect(ics).toContain('DTSTART:20260403T230000');
     for (const line of ics.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
     expect(icsFileName('WCS: Level 2!')).toBe('WCS-Level-2.ics');
+  });
+});
+
+describe('themes', () => {
+  const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
+
+  it.each(PRESETS.map((p) => [p.name, p] as const))('%s is complete and readable', (_, p) => {
+    const c = p.colors;
+    expect(p.categories).toHaveLength(THEME_COLOR_COUNT);
+    expect(new Set(p.categories).size).toBe(THEME_COLOR_COUNT);
+    for (const [fg, bg, min] of [
+      [c.text, c.background, 4.5],
+      [c.text, c.surface, 4.5],
+      [c.mutedText, c.background, 4.5],
+      [c.timeText, c.timeBg, 4.5],
+      [c.headerText, c.headerBg, 3],
+      [c.accentText, c.accent, 3],
+      [c.dayTitle, c.background, 3],
+      ...[...p.categories, c.defaultEvent].map((x) => [autoTextColor(x), x, 4.5] as const),
+    ] as const) {
+      expect(contrastRatio(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(min);
+    }
+  });
+
+  it('recolours categories on a theme switch, except hand-picked ones', () => {
+    const s = sampleSchedule();
+    Object.assign(s.categories[1], { color: '#123456', textColor: '#fedcba', themeColor: null });
+    s.categories.reverse(); // slots, not positions, decide the colour
+    applyPreset(s, preset('dracula'));
+    expect(s.style.colors).toEqual(preset('dracula').colors);
+    for (const c of s.categories) {
+      if (c.themeColor === null) expect(c).toMatchObject({ color: '#123456', textColor: '#fedcba' });
+      else expect(c.color).toBe(preset('dracula').categories[c.themeColor]);
+    }
+  });
+
+  it('keeps using the palette of the theme a custom one started from', () => {
+    const s = sampleSchedule();
+    applyPreset(s, preset('gruvbox'));
+    s.style.preset = 'custom';
+    expect(activePreset(s).id).toBe('gruvbox');
+    s.categories[0].themeColor = null;
+    s.categories[0].color = '#123456';
+    followTheme(s, s.categories[0]);
+    expect(s.categories[0]).toMatchObject({ themeColor: 0, color: preset('gruvbox').categories[0] });
+  });
+
+  it('hands out unused theme colours first', () => {
+    expect(nextThemeColor([{ themeColor: 0 }, { themeColor: 2 }, { themeColor: null }])).toBe(1);
+  });
+
+  it('works out theme colours for older files without changing how they look', () => {
+    const load = (categories: object[]) => normalizeSchedule({ days: [], events: [], categories }).categories;
+    const old = load([
+      { color: '#5ecfee' },
+      { color: '#fbe3d6' },
+      { color: '#ff2bd6', textColor: '#ffffff' },
+      { color: '#ff2bd6', textColor: '#000000' },
+      { color: '#abcdef' },
+    ]);
+    expect(old.map((c) => c.themeColor)).toEqual([1, 0, 4, null, null]);
+    expect(old.map((c) => c.color)).toEqual(['#5ecfee', '#fbe3d6', '#ff2bd6', '#ff2bd6', '#abcdef']);
+    expect(load([{ color: '#fbe3d6', themeColor: null }, { themeColor: 3 }, { themeColor: 99 }]).map((c) => c.themeColor)).toEqual([null, 3, null]);
   });
 });

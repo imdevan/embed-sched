@@ -35,8 +35,9 @@ export function newCategory(partial: Partial<Category> = {}): Category {
   return {
     id: uid('c_'),
     name: 'New category',
-    color: '#5ecfee',
+    color: PRESETS[0].categories[0],
     textColor: '',
+    themeColor: 0,
     showInFilter: true,
     ...partial,
   };
@@ -75,7 +76,7 @@ export function newEvent(partial: Partial<ScheduleEvent> = {}): ScheduleEvent {
 export function blankSchedule(name = 'Untitled schedule'): Schedule {
   const room = newRoom('Main room');
   const day = newDay({ name: 'Day 1', roomIds: [room.id] });
-  const cat = newCategory({ name: 'Workshops', color: '#5ecfee' });
+  const cat = newCategory({ name: 'Workshops' });
   const now = Date.now();
   return {
     schemaVersion: SCHEMA_VERSION,

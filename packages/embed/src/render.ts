@@ -134,8 +134,8 @@ function renderGrid(ctx: Ctx, L: DayLayout): string {
 
   for (let r = 0; r < rows; r++) {
     const label = esc(formatTime(L.boundaries[r], st.timeFormat));
-    parts.push(`<div class="es-cell es-time es-l" style="${area(r + 2, 1, r + 3, 2)}">${label}</div>`);
-    parts.push(`<div class="es-cell es-time es-r" style="${area(r + 2, n + 2, r + 3, n + 3)}">${label}</div>`);
+    parts.push(`<div class="es-cell es-time es-l" data-r="${r}" style="${area(r + 2, 1, r + 3, 2)}">${label}</div>`);
+    parts.push(`<div class="es-cell es-time es-r" data-r="${r}" style="${area(r + 2, n + 2, r + 3, n + 3)}">${label}</div>`);
     // merge horizontally-adjacent empty cells into one block
     let c = 0;
     while (c < n) {
@@ -156,7 +156,7 @@ function renderGrid(ctx: Ctx, L: DayLayout): string {
     const roomNames = L.rooms.slice(p.colStart, p.colEnd).map((r) => r.name).join(', ');
     const range = formatRange(p.start, p.end, st.timeFormat);
     parts.push(
-      `<div class="es-cell es-ev${cls}${ev.reminder ? ' es-rem' : ''}" data-es-ev${ev.reminder ? ' data-es-rem' : ''} data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, roomNames))}" title="${esc(`${range} · ${roomNames}`)}" style="${area(p.rowStart + 2, p.colStart + 2, p.rowEnd + 2, p.colEnd + 2)}">${eventBody(ctx, ev, range, st.showEventTimes)}</div>`,
+      `<div class="es-cell es-ev${cls}${ev.reminder ? ' es-rem' : ''}" data-es-ev${ev.reminder ? ' data-es-rem' : ''} data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, roomNames))}" data-g="${p.rowStart},${p.colStart},${p.rowEnd},${p.colEnd}" title="${esc(`${range} · ${roomNames}`)}" style="${area(p.rowStart + 2, p.colStart + 2, p.rowEnd + 2, p.colEnd + 2)}">${eventBody(ctx, ev, range, st.showEventTimes)}</div>`,
     );
   }
 
@@ -170,7 +170,7 @@ function renderList(ctx: Ctx, day: Day): string {
     const { cls } = catAttrs(ctx, ev);
     return `<div class="es-li${ev.reminder ? ' es-rem' : ''}" data-es-li${ev.reminder ? ' data-es-rem' : ''} data-id="${esc(ev.id)}" data-cat="${esc(ev.categoryId)}" data-q="${esc(searchText(ctx, ev, rooms))}"><div class="es-li-time">${esc(formatTime(s, st.timeFormat))}<span>${esc(formatTime(e, st.timeFormat))}</span></div><div class="es-li-card${cls}">${multi ? `<div class="es-li-rooms">${esc(rooms)}</div>` : ''}${eventBody(ctx, ev, formatRange(s, e, st.timeFormat), false)}</div></div>`;
   });
-  return `<div class="es-list">${items.join('')}<div class="es-li-empty es-hide">No matching events</div></div>`;
+  return `<div class="es-list">${items.join('')}</div><div class="es-li-empty es-hide">No matching events</div>`;
 }
 
 function renderDay(ctx: Ctx, day: Day): string {

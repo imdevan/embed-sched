@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FONT_OPTIONS, PRESETS, autoTextColor, newCategory, type Schedule, type StyleColors } from '@embed-sched/core';
+import { FONT_OPTIONS, PRESETS, activePreset, applyPreset, autoTextColor, followTheme, newCategory, nextThemeColor, type Category, type Schedule, type StyleColors } from '@embed-sched/core';
 import { ColorField, Field, NumberInput, Section, Select, TextInput, Toggle, move } from './ui';
 
 type Update = (fn: (d: Schedule) => void) => void;
@@ -24,6 +24,9 @@ const COLOR_LABELS: [keyof StyleColors, string][] = [
 export function RightPanel({ schedule: s, update }: { schedule: Schedule; update: Update }) {
   const st = s.style;
   const [openCat, setOpenCat] = useState<string | null>(null);
+  /** A hand edit of a category's colours: it stops following the theme. */
+  const setCatColors = (i: number, colors: Partial<Pick<Category, 'color' | 'textColor'>>) =>
+    update((d) => void Object.assign(d.categories[i], colors, { themeColor: null }));
   const setStyle = (fn: (st: Schedule['style']) => void) => update((d) => fn(d.style));
 
   return (
@@ -35,19 +38,13 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
               type="button"
               key={p.id}
               className={`preset ${st.preset === p.id ? 'on' : ''}`}
-              onClick={() =>
-                setStyle((x) => {
-                  x.preset = p.id;
-                  x.colors = { ...p.colors };
-                  x.radius = p.radius;
-                  x.gap = p.gap;
-                })
-              }
+              onClick={() => update((d) => applyPreset(d, p))}
             >
               <span className="preset-sw" style={{ background: p.colors.background }}>
                 <i style={{ background: p.colors.headerBg }} />
-                <i style={{ background: p.colors.accent }} />
-                <i style={{ background: p.colors.emptyCell }} />
+                {p.categories.slice(0, 5).map((c) => (
+                  <i key={c} style={{ background: c }} />
+                ))}
               </span>
               {p.name}
             </button>
@@ -60,7 +57,8 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
           type="button"
           className="btn sm"
           onClick={() => {
-            const c = newCategory();
+            const slot = nextThemeColor(s.categories);
+            const c = newCategory({ themeColor: slot, color: activePreset(s).categories[slot] });
             update((d) => void d.categories.push(c));
             setOpenCat(c.id);
           }}
@@ -68,6 +66,11 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
           + Category
         </button>
       }>
+        {s.categories.some((c) => c.themeColor === null) && (
+          <button type="button" className="btn sm" onClick={() => update((d) => d.categories.forEach((c) => followTheme(d, c)))}>
+            Use theme colours for all
+          </button>
+        )}
         <div className="cat-list">
           {s.categories.map((c, i) => {
             const used = s.events.filter((e) => e.categoryId === c.id).length;
@@ -84,14 +87,20 @@ export function RightPanel({ schedule: s, update }: { schedule: Schedule; update
                     <div className="row">
                       <TextInput value={c.name} onChange={(v) => update((d) => void (d.categories[i].name = v))} />
                     </div>
-                    <ColorField label="Colour" value={c.color} onChange={(v) => update((d) => void (d.categories[i].color = v))} />
+                    <Toggle
+                      label="Theme colour"
+                      hint="changes when you switch theme"
+                      checked={c.themeColor !== null}
+                      onChange={(on) => update((d) => (on ? followTheme(d, d.categories[i]) : void (d.categories[i].themeColor = null)))}
+                    />
+                    <ColorField label="Colour" value={c.color} onChange={(v) => setCatColors(i, { color: v })} />
                     <Toggle
                       label="Auto text colour"
                       checked={!c.textColor}
-                      onChange={(auto) => update((d) => void (d.categories[i].textColor = auto ? '' : autoTextColor(c.color)))}
+                      onChange={(auto) => (auto ? update((d) => void (d.categories[i].textColor = '')) : setCatColors(i, { textColor: autoTextColor(c.color) }))}
                     />
                     {c.textColor && (
-                      <ColorField label="Text" value={c.textColor} onChange={(v) => update((d) => void (d.categories[i].textColor = v))} />
+                      <ColorField label="Text" value={c.textColor} onChange={(v) => setCatColors(i, { textColor: v })} />
                     )}
                     <div className="row">
                       <Toggle label="Show as filter" checked={c.showInFilter} onChange={(v) => update((d) => void (d.categories[i].showInFilter = v))} />

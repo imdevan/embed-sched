@@ -2,6 +2,7 @@ import { normalizeHex } from './color';
 import { defaultStyle } from './defaults';
 import { linkDayDates } from './layout';
 import { uid } from './id';
+import { THEME_COLOR_COUNT, nextThemeColor } from './presets';
 import { isValidDate, isValidTime } from './time';
 import { SCHEMA_VERSION, type Category, type Day, type Room, type Schedule, type ScheduleEvent, type Style } from './types';
 
@@ -98,6 +99,36 @@ function normStyle(v: unknown): Style {
   };
 }
 
+/** Default category colours (and text colours) from before categories followed the theme, by slot. */
+const OLD_DEFAULTS: [string, string][] = [
+  ['#fbe3d6', ''],
+  ['#b4a7d6', ''],
+  ['#a8d08d', ''],
+  ['#ea9999', ''],
+  ['#ff2bd6', '#ffffff'],
+  ['#ffe599', ''],
+  ['#5a5c60', '#e6e7ea'],
+];
+const OLD_NEW_CATEGORY = '#5ecfee';
+
+/** Older files have no `themeColor`: colours still at the old defaults follow the theme, others were hand-picked. */
+function normThemeColors(raw: Obj[], categories: Category[]): void {
+  raw.forEach((r, i) => {
+    const c = categories[i];
+    if ('themeColor' in r) {
+      const n = r.themeColor;
+      c.themeColor = typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < THEME_COLOR_COUNT ? n : null;
+    } else {
+      const slot = OLD_DEFAULTS.findIndex(([color, text]) => c.color === color && c.textColor === text);
+      if (slot >= 0) c.themeColor = slot;
+    }
+  });
+  raw.forEach((r, i) => {
+    const c = categories[i];
+    if (!('themeColor' in r) && c.color === OLD_NEW_CATEGORY && !c.textColor) c.themeColor = nextThemeColor(categories);
+  });
+}
+
 /** Validates and fills defaults for anything that looks like a schedule. */
 export function normalizeSchedule(v: unknown): Schedule {
   if (!isObj(v)) throw new ImportError('Schedule must be an object.');
@@ -109,15 +140,16 @@ export function normalizeSchedule(v: unknown): Schedule {
     .map((r) => ({ id: str(r.id) || uid('r_'), name: str(r.name, 'Room') }));
   const roomIds = new Set(rooms.map((r) => r.id));
 
-  const categories: Category[] = arr(v.categories)
-    .filter(isObj)
-    .map((c) => ({
-      id: str(c.id) || uid('c_'),
-      name: str(c.name, 'Category'),
-      color: normalizeHex(str(c.color), '#888888'),
-      textColor: c.textColor ? normalizeHex(str(c.textColor), '') : '',
-      showInFilter: bool(c.showInFilter, true),
-    }));
+  const rawCategories = arr(v.categories).filter(isObj);
+  const categories: Category[] = rawCategories.map((c) => ({
+    id: str(c.id) || uid('c_'),
+    name: str(c.name, 'Category'),
+    color: normalizeHex(str(c.color), '#888888'),
+    textColor: c.textColor ? normalizeHex(str(c.textColor), '') : '',
+    themeColor: null,
+    showInFilter: bool(c.showInFilter, true),
+  }));
+  normThemeColors(rawCategories, categories);
 
   const days: Day[] = arr(v.days)
     .filter(isObj)
