@@ -11,6 +11,7 @@ import {
   googleCalendarUrl,
   icsFile,
   icsFileName,
+  imageLink,
   FONT_OPTIONS,
   shortHash,
   type Schedule,
@@ -95,6 +96,8 @@ function renderDetails(ctx: Ctx, day: Day, it: DayItem, items: DayItem[]): strin
   h += `<div class="es-dlg-meta"><span>${ICONS.clock}${esc(formatRange(it.s, it.e, fmt))} · ${esc(day.name)}${date ? `, ${esc(date)}` : ''}</span>`;
   if (it.rooms) h += `<span>${ICONS.pin}${esc(it.rooms)}</span>`;
   h += `</div></div><div class="es-dlg-body">`;
+  const image = imageLink(ev.image);
+  if (image) h += `<img class="es-dlg-img" src="${esc(image)}" alt="${esc(ev.title)}">`;
   if (ev.people) h += `<div class="es-dlg-row">${ICONS.people}<span>${esc(ev.people)}</span></div>`;
   if (ev.location) h += `<div class="es-dlg-row">${ICONS.pin}<span>${esc(ev.location)}</span></div>`;
   if (ev.details.trim()) h += `<div class="es-dlg-details">${escLines(ev.details)}</div>`;

@@ -76,6 +76,20 @@ describe('renderEmbed', () => {
     expect(html).toMatch(/class="es-li es-rem" data-es-li data-es-rem data-id="r"/);
   });
 
+  it('shows an image link in the details popup, and nothing but web links', () => {
+    const x = structuredClone(s);
+    const i = x.events.findIndex((e) => !e.reminder);
+    const render = (image: string) => {
+      x.events[i].image = image;
+      return renderEmbed(x).html;
+    };
+    expect(render('https://example.com/a.jpg?w=1&h=2')).toContain('<img class="es-dlg-img" src="https://example.com/a.jpg?w=1&amp;h=2"');
+    for (const bad of ['', 'photo.jpg', 'data:image/png;base64,AAAA', 'file:///a.png', 'javascript:alert(1)']) {
+      expect(render(bad)).not.toContain('<img');
+    }
+    expect(render('https://example.com/"onerror="alert(1)')).not.toContain('"onerror=');
+  });
+
   it('omits details when turned off', () => {
     const x = structuredClone(s);
     x.style.toolbar.details = false;

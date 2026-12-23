@@ -49,6 +49,8 @@ export interface ScheduleEvent {
   location: string;
   /** Extra lines (one per line). */
   details: string;
+  /** Link (http/https) to an image shown in the details popup; empty = none. Never file data. */
+  image: string;
   categoryId: string;
   /** A reminder / note block: never reported as an overlap, not listed under "At the same time", and has no details popup. */
   reminder: boolean;

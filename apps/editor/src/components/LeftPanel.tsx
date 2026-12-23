@@ -3,6 +3,7 @@ import {
   autoTextColor,
   eventRange,
   formatRange,
+  imageLink,
   newDay,
   newEvent,
   newRoom,
@@ -426,6 +427,16 @@ function EventRow(props: {
           <Field label="Details" hint="one per line" wide>
             <TextArea value={ev.details} onChange={(v) => set((e) => (e.details = v))} rows={3} />
           </Field>
+          {!ev.reminder && (
+            <Field label="Image link" hint="shown in the details popup" wide>
+              <TextInput value={ev.image} onChange={(v) => set((e) => (e.image = v))} placeholder="https://example.com/photo.jpg" />
+              {ev.image.trim() && !imageLink(ev.image) && (
+                <span className="field-error" role="alert">
+                  Must be a web link starting with https:// or http://
+                </span>
+              )}
+            </Field>
+          )}
           <div className="form-actions">
             <button
               type="button"

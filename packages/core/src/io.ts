@@ -2,6 +2,7 @@ import { normalizeHex } from './color';
 import { defaultStyle } from './defaults';
 import { linkDayDates } from './layout';
 import { uid } from './id';
+import { imageLink } from './image';
 import { CUSTOM, PRESETS, THEME_COLOR_COUNT, nextThemeColor, themeLook } from './presets';
 import { isValidDate, isValidTime } from './time';
 import { SCHEMA_VERSION, type Category, type Day, type Room, type SavedTheme, type Schedule, type ScheduleEvent, type Style } from './types';
@@ -202,6 +203,7 @@ export function normalizeSchedule(v: unknown): Schedule {
       people: str(e.people),
       location: str(e.location),
       details: str(e.details),
+      image: imageLink(str(e.image)),
       categoryId: str(e.categoryId),
       reminder: bool(e.reminder, false),
     }));

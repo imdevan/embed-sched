@@ -1,5 +1,6 @@
 export * from './types';
 export * from './id';
+export * from './image';
 export * from './time';
 export * from './color';
 export * from './presets';

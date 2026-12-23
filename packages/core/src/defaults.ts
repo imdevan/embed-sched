@@ -69,6 +69,7 @@ export function newEvent(partial: Partial<ScheduleEvent> = {}): ScheduleEvent {
     people: '',
     location: '',
     details: '',
+    image: '',
     categoryId: '',
     reminder: false,
     ...partial,

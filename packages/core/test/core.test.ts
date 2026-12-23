@@ -21,6 +21,7 @@ import {
   googleCalendarUrl,
   icsFile,
   icsFileName,
+  imageLink,
   PRESETS,
   THEME_COLOR_COUNT,
   activePreset,
@@ -335,5 +336,22 @@ describe('custom theme', () => {
     applyPreset(s, preset('boho'));
     restoreCustom(s);
     expect(s.style.colors.background).toBe('#2b2d30');
+  });
+});
+
+describe('event images', () => {
+  it('accepts only http(s) links', () => {
+    expect(imageLink(' https://example.com/a b.png ')).toBe('https://example.com/a%20b.png');
+    for (const bad of ['', 'a.png', 'https://', 'data:image/png;base64,AA', 'blob:https://x.com/1', 'file:///a.png']) {
+      expect(imageLink(bad)).toBe('');
+    }
+  });
+
+  it('keeps links on import, drops file data, and defaults to none', () => {
+    const s = sampleSchedule();
+    const load = (image?: string) => normalizeSchedule({ ...s, events: [{ ...s.events[0], image }] }).events[0].image;
+    expect(load('https://example.com/a.png')).toBe('https://example.com/a.png');
+    expect(load('data:image/png;base64,AA')).toBe('');
+    expect(load(undefined)).toBe('');
   });
 });

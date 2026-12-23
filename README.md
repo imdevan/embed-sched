@@ -29,6 +29,7 @@ Internal packages ship TypeScript source (no build step); the editor's Vite buil
 - **Left panel**: schedule heading and footer, days (subtitle, notes, which rooms to show, the time the day starts at), rooms, and events.
   An event with no rooms ticked spans every room. Ticking several rooms makes one wide block.
   Turn on **Reminder** for notes and notices: a reminder is never flagged as an overlap, has no details popup, and isn't listed under "At the same time".
+  An event's **Image link** shows a picture in its details popup. It must be an `https://` or `http://` link to an image hosted online; files can't be uploaded.
 - **Right panel**: theme presets, categories (emoji, colour, text colour), every colour, fonts, layout, and which embed controls to show.
   Switching theme also recolours the categories, except those whose colour you picked yourself. Turn on **Theme colour** on a category to make it follow the theme again.
   Editing a theme's colours, fonts, corners, spacing or category colours turns it into a **Custom** theme, listed above the others. You can try other themes and come back to it. There is one per schedule: editing another theme replaces it.

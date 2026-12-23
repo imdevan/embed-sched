@@ -36,6 +36,7 @@ export function sampleSchedule(): Schedule {
       people: '',
       location: '',
       details: '',
+      image: '',
       categoryId,
       reminder: categoryId === C.note,
       ...extra,
